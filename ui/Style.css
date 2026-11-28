@@ -7037,3 +7037,102 @@ body {
         margin-top: 5px;
     }
 }
+
+
+/* BILAN ET REVUE TACTIQUE — amélioration grand écran uniquement. */
+@media (min-width: 1025px) {
+    #result-screen .result-box {
+        min-height: 350px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 24px 24px 22px;
+    }
+    #result-screen .result-box > div:first-child {
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        font-size: 0.74rem;
+    }
+    #result-screen .score-large {
+        margin: 12px 0 16px;
+        font-size: 2.9rem;
+    }
+    #result-screen .details-list {
+        gap: 10px;
+        padding-top: 12px;
+    }
+    #result-screen .details-list > div {
+        min-height: 62px;
+        padding: 9px 6px;
+        font-size: 0.73rem;
+    }
+    #result-screen .details-list > div > span:last-child {
+        font-size: 1.12rem;
+    }
+    #result-screen .result-motivation {
+        margin-top: auto;
+        padding: 13px 14px;
+        font-size: 0.84rem;
+        line-height: 1.48;
+    }
+    #result-screen .result-motivation-description {
+        font-size: 0.78rem;
+        margin-bottom: 8px;
+    }
+    #result-screen .result-motivation-phrase {
+        margin-top: 8px;
+    }
+
+    #result-screen .review-section {
+        width: min(100%, 1120px);
+        margin: 30px auto 26px;
+    }
+    #result-screen .review-accordion {
+        border-radius: 16px;
+        border-color: rgba(255, 170, 120, 0.58);
+        box-shadow: inset 0 1px rgba(255,255,255,0.07), 0 14px 34px rgba(0,0,0,0.32);
+    }
+    #result-screen .review-accordion > summary {
+        padding: 20px 58px 20px 24px;
+        font-size: 1.12rem;
+        letter-spacing: 0.12em;
+        background: linear-gradient(100deg, rgba(255,170,120,0.12), rgba(255,255,255,0.025));
+    }
+    #result-screen .review-accordion > summary::after {
+        right: 24px;
+        font-size: 1.7rem;
+    }
+    #result-screen .review-accordion .review-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        padding: 20px;
+        align-items: stretch;
+    }
+    #result-screen .review-item {
+        min-width: 0;
+        margin: 0;
+        padding: 16px 18px;
+        border-left-width: 5px;
+        border-radius: 10px;
+        background: linear-gradient(145deg, rgba(255,255,255,0.065), rgba(0,0,0,0.24));
+        box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+        line-height: 1.55;
+        font-size: 0.92rem;
+    }
+    #result-screen .review-item strong {
+        margin-bottom: 10px;
+        font-size: 1rem;
+        color: #f8d78d;
+    }
+    #result-screen .review-answers {
+        gap: 8px;
+        margin-top: 13px;
+    }
+    #result-screen .review-answer {
+        padding: 10px 12px;
+        border-radius: 8px;
+        line-height: 1.45;
+    }
+}
