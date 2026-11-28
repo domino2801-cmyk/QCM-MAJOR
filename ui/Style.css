@@ -6088,7 +6088,7 @@ body {
 
     .container {
         width: 100%;
-        max-width: 1480px;
+        max-width:1280px;
         margin: 0 auto;
         padding: clamp(30px, 3vw, 48px);
     }
