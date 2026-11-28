@@ -1142,6 +1142,15 @@ h1 {
     margin-bottom: 25px;
 }
 
+@media(min-width:1101px){
+
+    .options-grid{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+    }
+
+}
+
 .options-grid .btn {
     background: rgba(45, 56, 45, 0.5);
     border: 1px solid var(--primary);
