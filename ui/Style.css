@@ -553,7 +553,11 @@ body:has(#retex-screen.active) .close-app {
     flex-direction: column;
     min-height: calc(100vh - 100px);
     min-height: calc(100dvh - 100px);
-    justify-content: center;
+    overflow-y: auto;
+}
+
+#quiz-screen {
+    justify-content: flex-start;
 }
 
 #quiz-screen .stats-grid {
