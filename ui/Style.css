@@ -6983,11 +6983,11 @@ body {
    La présentation mobile et tablette reste inchangée. */
 @media (min-width: 1025px) {
     #result-screen .result-box {
-        width: min(100%, 410px);
-        max-width: 410px;
-        margin: 0 auto 18px;
-        padding: 14px 16px 12px;
-        border-radius: 14px;
+        width: min(100%, 470px);
+        max-width: 470px;
+        margin: 0 auto 20px;
+        padding: 17px 19px 15px;
+        border-radius: 15px;
     }
     #result-screen .result-box > div:first-child {
         margin-bottom: 4px;
@@ -6996,8 +6996,8 @@ body {
         letter-spacing: 0.14em;
     }
     #result-screen .score-large {
-        margin: 7px 0 9px;
-        font-size: 2.45rem;
+        margin: 8px 0 10px;
+        font-size: 2.65rem;
         line-height: 1;
         letter-spacing: 0.035em;
     }
