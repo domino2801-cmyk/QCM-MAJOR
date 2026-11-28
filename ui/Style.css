@@ -6214,7 +6214,7 @@ body {
     }
 
     #result-screen .result-box {
-        max-width: 900px;
+        max-width: 800px;
     }
 
     #history-screen .candidate-history-panel,
@@ -6735,8 +6735,7 @@ body {
    La présentation mobile et tablette reste inchangée. */
 @media (min-width: 1025px) {
     #result-screen .result-box {
-        width: min(100%, 900px);
-        max-width: 900px;
+        max-width: 800px;
         margin: 0 auto 20px;
         padding: 17px 19px 15px;
         border-radius: 15px;
