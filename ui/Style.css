@@ -6380,18 +6380,10 @@ body {
 
 /* Ajustement ciblé de l'écran de sélection : tout tenir dans la hauteur visible. */
 @media (min-width: 1101px) and (min-height: 680px) {
-    #theme-screen.screen.active {
-        display: flex;
-        flex: 1 1 0;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: stretch;
-        gap: 5px;
-        height: 100%;
-        min-height: 0;
-        max-height: 100%;
-        padding: 2px 14px;
-        overflow: hidden;
+    #theme-screen.screen.active{
+        height:auto;
+        max-height:none;
+        overflow:visible;
     }
 
     #theme-screen > .brand-lockup {
