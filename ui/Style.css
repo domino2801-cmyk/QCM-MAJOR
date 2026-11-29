@@ -7473,3 +7473,53 @@ body{
     }
 
 }
+/* =====================================
+   DESKTOP SPACING FIX
+===================================== */
+
+@media screen and (min-width:1101px){
+
+    .container{
+        padding-top:12px !important;
+        padding-bottom:20px !important;
+    }
+
+    #theme-screen{
+        padding-top:0 !important;
+    }
+
+    #theme-screen > .brand-lockup{
+        margin-top:0 !important;
+        margin-bottom:6px !important;
+    }
+
+    #theme-screen > .brand-lockup img{
+        width:80px !important;
+        height:80px !important;
+        margin-bottom:4px !important;
+    }
+
+    #theme-screen h1{
+        margin-top:0 !important;
+        margin-bottom:0 !important;
+    }
+
+    #theme-screen .subtitle{
+        margin-bottom:8px !important;
+    }
+
+    .theme-selector-panel{
+        margin-top:0 !important;
+        margin-bottom:10px !important;
+    }
+
+    #start-btn{
+        margin-top:12px !important;
+        margin-bottom:12px !important;
+    }
+
+    .theme-bottom-actions{
+        margin-top:8px !important;
+    }
+
+}
