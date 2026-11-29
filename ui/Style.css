@@ -8091,4 +8091,71 @@ body{
         line-height: 1.4;
         font-weight: 600;
     }
+
+    /* Composition ordinateur : classement 40 %, authentification 60 %. */
+    .container:has(#auth-screen.active) {
+        max-width: 1180px;
+        padding: 18px 26px;
+    }
+
+    #auth-screen .terminal-shell {
+        width: 100%;
+        max-width: 1120px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    #auth-screen #login-view.auth-view {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        grid-template-rows: auto auto auto;
+        align-items: center;
+        column-gap: 28px;
+        row-gap: 12px;
+        width: 100%;
+        max-width: 100%;
+        padding: 22px 26px;
+    }
+
+    #auth-screen #login-global-ranking-section {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        align-self: center;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    #auth-screen #login-view > .auth-tabs {
+        grid-column: 2;
+        grid-row: 1;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    #auth-screen #login-view > #login-form {
+        grid-column: 2;
+        grid-row: 2;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    #auth-screen #login-view > .auth-actions {
+        grid-column: 2;
+        grid-row: 3;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        text-align: center;
+    }
+
+    #auth-screen #login-global-ranking-title {
+        text-align: center;
+    }
+
+    #auth-screen .global-ranking-list {
+        width: 100%;
+    }
 }
