@@ -6889,3 +6889,35 @@ body {
         line-height: 1.45;
     }
 }
+/* QCM-MAJOR DESKTOP COMMAND CENTER PATCH
+   A ajouter a la fin de style.css */
+
+@media (min-width: 1400px) {
+.container{width:min(1750px,96vw);max-width:none;padding:32px;}
+.centre-access-grid{grid-template-columns:repeat(3,minmax(320px,1fr));gap:24px;}
+.centre-access-card{min-height:280px;transition:.25s ease;}
+.centre-access-card:hover{transform:translateY(-4px);box-shadow:0 15px 35px rgba(0,0,0,.45);}
+#quiz-screen.screen.active{max-width:1500px;}
+#quiz-screen #question{padding:32px;font-size:1.45rem;}
+#quiz-screen .stats-grid{grid-template-columns:repeat(3,1fr);gap:18px;}
+.options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.options-grid .btn{min-height:95px;display:flex;align-items:center;}
+.question-action-row{gap:20px;}
+.result-box{max-width:1000px !important;}
+.details-list{grid-template-columns:repeat(3,1fr);}
+.details-list>div{min-height:85px;}
+.candidate-history-panel{max-width:1200px !important;}
+.candidate-history-charts{grid-template-columns:repeat(3,1fr);}
+.admin-dashboard-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;}
+.admin-dashboard-status-groups{grid-template-columns:repeat(3,minmax(0,1fr));}
+.theme-selector-panel{max-width:1200px;}
+.theme-objective-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.retex-charts{grid-template-columns:repeat(4,1fr);}
+.report-context-grid{grid-template-columns:repeat(4,1fr);}
+}
+
+@media (min-width:1900px){
+.container{width:min(1900px,97vw);}
+.admin-dashboard-cards{grid-template-columns:repeat(5,minmax(0,1fr));}
+.theme-objective-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+}
