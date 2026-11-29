@@ -2209,7 +2209,10 @@ async function loadAdminData() {
             activityAt: Date.parse(item.activity_at)
         }]));
         adminInactivityReminderIds = new Set(reminders.map(item => item.user_id));
+        adminInactivityReminderError = "";
     } catch (error) {
+        adminInactivityReminderDates = new Map();
+        adminInactivityReminderIds = new Set();
         console.warn("Chargement des relances d’inactivité impossible.", error);
         adminInactivityReminderError = "Statut des relances indisponible : vérifiez la migration Supabase et actualisez.";
     }
