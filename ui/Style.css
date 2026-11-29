@@ -7378,3 +7378,98 @@ body{
         margin-top: 8px;
     }
 }
+/* =======================================================
+   QCM MAJOR DESKTOP V2
+======================================================= */
+
+@media screen and (min-width:1101px){
+
+    /* Utilisation réelle de l'écran */
+
+    #theme-screen{
+        width:100%;
+        max-width:1600px;
+        margin:auto;
+        padding:20px 30px;
+    }
+
+    /* Suppression de la compression verticale */
+
+    #theme-screen > .theme-selector-panel{
+        overflow:visible !important;
+        padding:24px;
+    }
+
+    /* Logo */
+
+    #theme-screen > .brand-lockup{
+        margin-bottom:16px;
+    }
+
+    #theme-screen > .brand-lockup img{
+        width:100px !important;
+        height:100px !important;
+    }
+
+    /* Zone géographique */
+
+    .theme-objective-grid{
+        gap:14px;
+    }
+
+    .theme-objective-btn{
+        min-height:95px !important;
+        padding:16px !important;
+    }
+
+    .theme-objective-name{
+        font-size:1rem;
+        line-height:1.35;
+    }
+
+    /* Intensité */
+
+    .qty-choice-btn{
+        min-height:90px !important;
+    }
+
+    .qty-choice-count{
+        font-size:1.8rem;
+    }
+
+    /* Haute intensité */
+
+    .theme-global-btn{
+        min-height:95px !important;
+        padding:16px !important;
+    }
+
+    /* Bouton principal */
+
+    #start-btn{
+        width:min(850px,80%);
+        min-height:115px;
+        margin:24px auto;
+    }
+
+    #start-btn .start-button-label{
+        font-size:2.4rem;
+    }
+
+    .start-button-hint{
+        font-size:1rem;
+    }
+
+    /* Barre du bas */
+
+    .theme-bottom-actions{
+        max-width:1400px;
+        gap:14px;
+    }
+
+    .theme-bottom-actions .btn-secondary{
+        min-height:58px;
+        font-size:0.95rem;
+    }
+
+}
