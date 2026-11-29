@@ -8021,4 +8021,49 @@ body{
     .container table {
         max-width: 100%;
     }
+
+
+    /* Écran de connexion : reprise des dimensions tablette,
+       uniquement sur ordinateur. Les règles téléphone restent intactes. */
+    .container:has(#auth-screen.active) {
+        max-width: 920px;
+        padding: 6px 20px;
+    }
+
+    #auth-screen .brand-lockup,
+    #auth-screen .subtitle,
+    #auth-screen .terminal-shell,
+    #auth-screen #global-ranking-section,
+    #auth-screen .auth-form,
+    #auth-screen .auth-tabs,
+    #auth-screen .auth-actions {
+        width: 100%;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    #auth-screen .brand-lockup img {
+        width: 90px;
+    }
+
+    #auth-screen h1 {
+        font-size: 1.65rem;
+    }
+
+    #auth-screen .auth-view {
+        padding: 10px 24px 16px;
+    }
+
+    #auth-screen .terminal-shell {
+        min-width: 0;
+    }
+
+    #auth-screen .auth-form input,
+    #auth-screen .auth-form select,
+    #auth-screen .auth-form textarea {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
 }
