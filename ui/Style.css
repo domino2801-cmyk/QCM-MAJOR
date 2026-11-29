@@ -6091,11 +6091,9 @@ body {
     }
 
     .container {
-        width: 100%;
-        max-width:1280px;
-        margin: 0 auto;
-        padding: clamp(30px, 3vw, 48px);
-    }
+    width: min(1700px,95vw);
+    margin:0 auto;
+}
 
     /* Authentification : classement et formulaire côte à côte. */
     #auth-screen {
