@@ -7699,3 +7699,140 @@ body{
     }
 
 }
+
+/* =========================================================
+   QCM-MAJOR — QUIZ DESKTOP : MISE EN PAGE ANTI-DEBORDEMENT
+   Limité aux écrans ordinateur ; mobile et tablette inchangés.
+========================================================= */
+@media screen and (min-width: 1101px) {
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    body:has(#quiz-screen.active) .container {
+        width: min(1500px, 96vw);
+        max-width: none;
+        margin: 0 auto;
+        padding: 24px clamp(20px, 2.4vw, 40px);
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    #quiz-screen.screen.active {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 18px;
+        width: 100%;
+        max-width: 1280px;
+        min-width: 0;
+        min-height: 0;
+        height: auto;
+        max-height: none;
+        margin: 0 auto;
+        padding: 8px 0 24px;
+        overflow: visible;
+        box-sizing: border-box;
+    }
+
+    #quiz-screen,
+    #quiz-screen * {
+        box-sizing: border-box;
+        min-width: 0;
+    }
+
+    #quiz-screen .quiz-timer,
+    #quiz-screen > .stats-grid,
+    #quiz-screen > #question,
+    #quiz-screen > #quiz-answer-status,
+    #quiz-screen > #options-grid,
+    #quiz-screen > #skip-btn,
+    #quiz-screen > .question-action-row,
+    #quiz-screen > #quiz-expiry-status {
+        width: 100%;
+        max-width: 1120px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    #quiz-screen .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 0 auto;
+    }
+
+    #quiz-screen .stats-grid .badge {
+        min-width: 0;
+        padding: 14px 20px;
+        font-size: 1rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    #quiz-screen #question {
+        padding: clamp(22px, 2.2vw, 34px);
+        font-size: clamp(1.2rem, 1.35vw, 1.55rem);
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    #quiz-screen .options-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 16px;
+        margin: 0 auto;
+    }
+
+    #quiz-screen .options-grid .btn {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        min-width: 0;
+        min-height: 88px;
+        height: auto;
+        padding: 20px 24px;
+        font-size: clamp(1rem, 1.05vw, 1.15rem);
+        line-height: 1.5;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    #quiz-screen #quiz-answer-status,
+    #quiz-screen #quiz-expiry-status {
+        overflow-wrap: anywhere;
+    }
+
+    #quiz-screen #skip-btn {
+        width: min(240px, 100%);
+        min-height: 48px;
+        align-self: center;
+        margin: 0 auto;
+    }
+
+    #quiz-screen .question-action-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 16px;
+        margin: 0 auto;
+    }
+
+    #quiz-screen .question-action-row .btn,
+    #quiz-screen .question-action-row button {
+        width: 100%;
+        min-width: 0;
+        min-height: 56px;
+        padding: 14px 18px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
