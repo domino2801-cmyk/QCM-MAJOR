@@ -7110,3 +7110,155 @@ body{
 }
 
 }
+/* ==========================================================
+   QCM-MAJOR - PATCH DESKTOP STABILISATION
+   À placer en TOUT DERNIER dans style.css
+========================================================== */
+
+@media screen and (min-width: 1101px) {
+
+    /* ---------- CONTENEUR PRINCIPAL ---------- */
+
+    body {
+        padding: 24px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ---------- SECURITE GRID/FLEX ---------- */
+
+    * {
+        min-width: 0;
+    }
+
+    /* ---------- AUTHENTIFICATION ---------- */
+
+    #login-view {
+        display: grid !important;
+        grid-template-columns: 420px 1fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    #login-global-ranking-section {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    #login-form,
+    #login-view>.auth-actions,
+    #login-view>.auth-tabs {
+        width: 100%;
+        max-width: 700px;
+    }
+
+    /* ---------- ECRAN THEMES ---------- */
+
+    #theme-screen {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .theme-selector-panel {
+        max-width: 1200px;
+    }
+
+    .theme-objective-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* ---------- QUIZ ---------- */
+
+    #quiz-screen.screen.active {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    #quiz-screen #question {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .options-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 14px;
+    }
+
+    .options-grid .btn {
+        height: 100%;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0,1fr));
+    }
+
+    /* ---------- RESULTATS ---------- */
+
+    #result-screen .result-box {
+        max-width: 950px;
+    }
+
+    #result-screen .details-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* ---------- HISTORIQUE ---------- */
+
+    #history-screen .candidate-history-panel {
+        max-width: 1100px;
+    }
+
+    /* ---------- ADMIN ---------- */
+
+    #admin-screen {
+        max-width: 1450px;
+        margin: auto;
+    }
+
+    .admin-dashboard-cards {
+        grid-template-columns: repeat(3, minmax(0,1fr));
+    }
+
+    .admin-dashboard-status-groups {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+    .admin-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        table-layout: auto;
+    }
+
+    /* ---------- RANKING ---------- */
+
+    .global-ranking-item {
+        display: grid !important;
+        grid-template-columns: 40px 1fr !important;
+        gap: 8px 12px;
+    }
+
+    .global-ranking-candidate {
+        overflow-wrap: break-word;
+        white-space: normal;
+    }
+
+    /* ---------- BOUTONS ---------- */
+
+    .btn-main {
+        max-width: 100%;
+    }
+
+    .theme-bottom-actions {
+        max-width: 1200px;
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
