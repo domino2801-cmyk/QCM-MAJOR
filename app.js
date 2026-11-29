@@ -97,6 +97,7 @@ let authUiReady = false;
 let cachedAccounts = {};
 let adminBlockedAccountsLoaded = false;
 let adminInactivityReminderIds = new Set();
+let adminInactivityReminderDates = new Map();
 let adminInactivityReminderError = "";
 let resultsCache = [];
 let retexSubmitted = false;
@@ -2189,18 +2190,25 @@ async function loadAdminData() {
     adminBlockedAccountsLoaded = true;
 
     try {
-        const remindedIds = await supabaseRestRequest("/rpc/get_admin_current_inactivity_reminders", {
+        const reminders = await supabaseRestRequest("/rpc/get_admin_current_inactivity_reminder_dates", {
             method: "POST",
             accessToken,
             body: {}
         });
-        if (!Array.isArray(remindedIds) || remindedIds.some(id => typeof id !== "string")) {
+        if (!Array.isArray(reminders) || reminders.some(item =>
+            !item || typeof item.user_id !== "string"
+            || typeof item.sent_at !== "string" || typeof item.activity_at !== "string"
+        )) {
             throw new Error("Réponse invalide.");
         }
         if (getStoredSupabaseSession()?.access_token !== accessToken) {
             throw new Error("La session a changé pendant la synchronisation.");
         }
-        adminInactivityReminderIds = new Set(remindedIds);
+        adminInactivityReminderDates = new Map(reminders.map(item => [item.user_id, {
+            sentAt: Date.parse(item.sent_at),
+            activityAt: Date.parse(item.activity_at)
+        }]));
+        adminInactivityReminderIds = new Set(reminders.map(item => item.user_id));
     } catch (error) {
         console.warn("Chargement des relances d’inactivité impossible.", error);
         adminInactivityReminderError = "Statut des relances indisponible : vérifiez la migration Supabase et actualisez.";
@@ -3729,15 +3737,20 @@ function classifyAdminDoctrineCandidate(summary) {
         Number.isFinite(summary.lastActivity) ? summary.lastActivity : 0,
         Number.isFinite(doctrineLastActivity) ? doctrineLastActivity : 0
     ) || NaN;
-    const inactiveDays = Number.isFinite(lastActivity)
-        ? Math.floor((Date.now() - lastActivity) / (24 * 60 * 60 * 1000))
-        : null;
+    const reminder = adminInactivityReminderDates.get(String(summary.id || ""));
+    const reminderSentAt = reminder?.sentAt;
+    const reminderActivityAt = reminder?.activityAt;
+    const inactivityDelayElapsed = Number.isFinite(reminderSentAt)
+        && Number.isFinite(reminderActivityAt)
+        && Date.now() >= reminderSentAt + (2 * 24 * 60 * 60 * 1000);
+    const noActivitySinceReminder = Number.isFinite(lastActivity)
+        && lastActivity <= reminderActivityAt;
     let status = "none";
     let label = "Non prêt";
     if (completedCount === 7) {
         status = "ready";
         label = "Prêt";
-    } else if (progress && Number.isFinite(doctrineLastActivity) && completedCount <= 1 && inactiveDays !== null && inactiveDays >= 30) {
+    } else if (progress && completedCount <= 1 && inactivityDelayElapsed && noActivitySinceReminder) {
         status = "struggling";
         label = "En difficulté";
     } else if (completedCount >= 2) {
