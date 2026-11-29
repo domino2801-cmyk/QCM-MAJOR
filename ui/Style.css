@@ -7838,12 +7838,12 @@ body{
 }
 
 
+
 /* =========================================================
-   QCM-MAJOR — SYSTEME DESKTOP UNIFIE
-   Audit global des vues ordinateur uniquement (>= 1101 px).
+   QCM-MAJOR — ORDINATEUR : VISUEL IDENTIQUE À TABLETTE MAX
+   Reprise des dimensions et principes du breakpoint tablette
+   601–1024 px. Cette copie ne s'applique qu'à >= 1101 px.
    Les règles mobiles et tablettes restent inchangées.
-   Objectif : largeur maîtrisée, grilles fluides, aucun
-   débordement horizontal de page et défilement vertical utile.
 ========================================================= */
 @media screen and (min-width: 1101px) {
     html,
@@ -7854,14 +7854,14 @@ body{
     }
 
     body {
-        display: block;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
         min-width: 0;
         min-height: 100vh;
         height: auto;
         margin: 0;
-        padding: 24px;
-        align-items: initial;
-        justify-content: initial;
+        padding: 18px;
         box-sizing: border-box;
     }
 
@@ -7872,16 +7872,17 @@ body{
         box-sizing: border-box;
     }
 
+    /* Même largeur et mêmes espacements que tablette maximale. */
     body > .container {
         display: block;
-        width: min(1680px, 100%);
-        max-width: none;
+        width: 100%;
+        max-width: 920px;
         min-width: 0;
-        min-height: calc(100vh - 48px);
+        min-height: 0;
         height: auto;
         max-height: none;
         margin: 0 auto;
-        padding: clamp(24px, 2.2vw, 40px);
+        padding: 28px;
         overflow: visible;
     }
 
@@ -7890,17 +7891,16 @@ body{
     .container > .legal-section,
     .container > footer {
         width: 100%;
-        min-width: 0;
         max-width: 100%;
+        min-width: 0;
     }
 
-    .container > .screen.active {
-        min-height: 0;
+    .container > .screen.active,
+    .screen.active {
         height: auto;
+        min-height: 0;
         max-height: none;
         overflow: visible;
-        margin-left: auto;
-        margin-right: auto;
     }
 
     .container :where(section, article, form, fieldset, header, footer, nav, main, div) {
@@ -7925,10 +7925,89 @@ body{
         min-width: 0;
     }
 
-    .container table {
-        max-width: 100%;
+    /* Copie des règles du breakpoint tablette 601–1024 px. */
+    .theme-grid {
+        grid-template-columns: repeat(2, minmax(250px, 1fr));
+        gap: 16px;
     }
 
+    .btn-theme {
+        min-height: 62px;
+        font-size: 1rem;
+    }
+
+    .theme-card input[type="number"] {
+        padding: 9px 6px;
+        font-size: 1rem;
+    }
+
+    .auth-form,
+    .auth-tabs {
+        max-width: 700px;
+    }
+
+    .terminal-shell,
+    .terminal-note,
+    .terminal-copy,
+    .terminal-panel-title,
+    .auth-actions {
+        max-width: 700px;
+    }
+
+    #auth-screen h1,
+    #theme-screen h1 {
+        font-size: 1.65rem;
+    }
+
+    #auth-screen .brand-lockup img {
+        width: 90px;
+    }
+
+    #theme-screen .brand-lockup img {
+        width: 120px;
+    }
+
+    /* Le quiz conserve les dimensions tablette et reste centré. */
+    #quiz-screen.screen.active {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        gap: 16px;
+        margin: 0 auto;
+    }
+
+    #quiz-screen .stats-grid,
+    #quiz-screen .options-grid,
+    #quiz-screen .question-action-row {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    #quiz-screen .options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    #quiz-screen .options-grid > *,
+    #quiz-screen .options-grid .btn,
+    #quiz-screen .question-action-row > * {
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* Les tableaux défilent dans leur panneau, pas sur toute la page. */
     .admin-table-wrapper,
     .admin-accounts-table-wrapper,
     .question-table-wrapper,
@@ -7939,526 +8018,7 @@ body{
         overscroll-behavior-x: contain;
     }
 
-    /* Connexion : classement et formulaire sur deux colonnes équilibrées. */
-    #auth-screen.screen.active {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        width: 100%;
-        max-width: 1440px;
-        gap: 20px;
-        margin: 0 auto;
-    }
-
-    #auth-screen > .brand-lockup,
-    #auth-screen > .subtitle,
-    #auth-screen > .terminal-shell,
-    #auth-screen > #global-ranking-section {
-        width: 100%;
+    .container table {
         max-width: 100%;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    #auth-screen .terminal-shell {
-        width: 100%;
-        max-width: 100%;
-        padding: 0;
-    }
-
-    #login-view {
-        display: grid;
-        grid-template-columns: minmax(0, 0.95fr) minmax(420px, 1.05fr);
-        grid-template-areas:
-            "ranking tabs"
-            "ranking form"
-            "ranking actions";
-        align-items: start;
-        column-gap: clamp(28px, 3vw, 52px);
-        row-gap: 16px;
-        width: 100%;
-        max-width: 1240px;
-        margin: 0 auto;
-        padding: 28px clamp(22px, 2.5vw, 40px);
-    }
-
-    #login-global-ranking-section {
-        grid-area: ranking;
-        align-self: stretch;
-        width: 100%;
-        max-width: none;
-        min-width: 0;
-        margin: 0;
-    }
-
-    #login-view > .auth-tabs {
-        grid-area: tabs;
-        width: 100%;
-        max-width: none;
-        margin: 0;
-    }
-
-    #login-form {
-        grid-area: form;
-        width: 100%;
-        max-width: none;
-        margin: 0;
-    }
-
-    #login-view > .auth-actions {
-        grid-area: actions;
-        width: 100%;
-        max-width: none;
-        margin: 0;
-    }
-
-    #register-view,
-    #otp-view,
-    #reset-view,
-    #success-view,
-    #admin-view {
-        width: 100%;
-        max-width: 900px;
-        margin: 0 auto;
-    }
-
-    #register-view .auth-form,
-    #otp-view .auth-form,
-    #reset-view .auth-form,
-    #admin-view .auth-form {
-        width: 100%;
-        max-width: 760px;
-    }
-
-    /* Centre d'accès : cartes de largeur homogène. */
-    #centre-screen.screen.active {
-        width: 100%;
-        max-width: 1480px;
-        margin: 0 auto;
-    }
-
-    #centre-screen .centre-access-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-        align-items: stretch;
-        gap: 22px;
-        width: 100%;
-        max-width: none;
-        margin: 28px auto;
-    }
-
-    #centre-screen .centre-access-card {
-        width: 100%;
-        min-width: 0;
-        min-height: 250px;
-        height: auto;
-    }
-
-    /* Administration : navigation, tableaux de bord et tableaux fluides. */
-    #admin-screen.screen.active {
-        width: 100%;
-        max-width: 1560px;
-        margin: 0 auto;
-    }
-
-    #admin-screen .admin-nav {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 12px;
-        width: 100%;
-    }
-
-    #admin-screen .admin-nav-btn {
-        min-width: 0;
-        width: 100%;
-        white-space: normal;
-    }
-
-    #admin-screen .admin-panel,
-    #admin-screen .admin-section,
-    #admin-screen .admin-dashboard,
-    #admin-screen .admin-candidate-directory,
-    #admin-screen .admin-history-panel {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-    }
-
-    #admin-screen .admin-dashboard-cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-        align-items: stretch;
-        gap: 18px;
-        width: 100%;
-    }
-
-    #admin-screen .admin-dashboard-status-groups,
-    #admin-screen .admin-dashboard-status-cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-        gap: 16px;
-        width: 100%;
-    }
-
-    #admin-screen .admin-dashboard-controls {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: end;
-        gap: 14px;
-        width: 100%;
-    }
-
-    #admin-screen .admin-dashboard-controls .admin-search,
-    #admin-screen .admin-dashboard-controls .admin-filter-select {
-        flex: 1 1 260px;
-        min-width: 180px;
-        max-width: none;
-        width: auto;
-    }
-
-    #admin-screen .admin-results-header {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-    }
-
-    #admin-screen .admin-table-wrapper {
-        overflow-x: auto;
-        width: 100%;
-        max-width: 100%;
-    }
-
-    #admin-screen .admin-table {
-        width: 100%;
-    }
-
-    /* Sélection du parcours : panneau et cartes adaptatifs. */
-    #theme-screen.screen.active {
-        display: block;
-        width: 100%;
-        max-width: 1480px;
-        margin: 0 auto;
-        padding: 28px clamp(20px, 2.2vw, 36px) 36px;
-    }
-
-    #theme-screen .theme-selector-panel {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 1320px;
-        margin: 20px auto;
-        padding: clamp(20px, 2vw, 32px);
-        gap: 18px;
-        overflow: visible;
-    }
-
-    #theme-screen .theme-select-row {
-        grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
-        gap: 18px;
-    }
-
-    #theme-screen .theme-objective-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-        gap: 16px;
-        width: 100%;
-    }
-
-    #theme-screen .theme-objective-btn {
-        width: 100%;
-        min-width: 0;
-        min-height: 96px;
-        height: auto;
-        padding: 16px;
-        white-space: normal;
-    }
-
-    #theme-screen .qty-choice-row {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-        width: 100%;
-    }
-
-    #theme-screen .qty-choice-btn {
-        width: 100%;
-        min-width: 0;
-        min-height: 88px;
-        height: auto;
-    }
-
-    #theme-screen .theme-mode-row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-    }
-
-    #theme-screen .theme-high-intensity-panel {
-        width: 100%;
-        max-width: none;
-    }
-
-    #theme-screen #start-btn {
-        display: block;
-        width: min(760px, 100%);
-        max-width: 100%;
-        min-height: 76px;
-        margin: 22px auto;
-    }
-
-    #theme-screen .theme-bottom-actions {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        width: 100%;
-        max-width: 1320px;
-        gap: 14px;
-        margin: 20px auto 0;
-    }
-
-    #theme-screen .theme-bottom-actions > * {
-        width: 100%;
-        min-width: 0;
-        white-space: normal;
-    }
-
-    /* Historique et suivi : panneaux et graphiques en colonnes équilibrées. */
-    #history-screen.screen.active {
-        width: 100%;
-        max-width: 1480px;
-        margin: 0 auto;
-    }
-
-    #history-screen .candidate-history-panel,
-    #history-screen .global-evolution,
-    #history-screen .candidate-history-ranking {
-        width: 100%;
-        max-width: 1320px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    #history-screen .candidate-history-charts,
-    #history-screen #admin-history-charts {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-        gap: 18px;
-        width: 100%;
-    }
-
-    #history-screen .candidate-history-modes,
-    #history-screen .admin-history-activity,
-    #history-screen .admin-history-theme-summary {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-        gap: 14px;
-        width: 100%;
-    }
-
-    /* RETEX et signalement : formulaires lisibles, sans largeur imposée. */
-    #retex-screen.screen.active,
-    #report-screen.screen.active {
-        width: 100%;
-        max-width: 1320px;
-        margin: 0 auto;
-    }
-
-    #retex-screen .retex-panel,
-    #report-screen .report-panel {
-        width: 100%;
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: clamp(20px, 2vw, 32px);
-    }
-
-    #retex-screen .retex-charts {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-        gap: 18px;
-        width: 100%;
-    }
-
-    #retex-screen .retex-response-answers {
-        grid-template-columns: minmax(180px, 0.45fr) minmax(0, 1fr);
-        gap: 14px;
-    }
-
-    #report-screen .report-context-grid,
-    #report-screen .report-actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-    }
-
-    #report-screen .report-actions > * {
-        width: 100%;
-        min-width: 0;
-        white-space: normal;
-    }
-
-    /* Quiz : une colonne de lecture centrée, choix sur deux colonnes. */
-    #quiz-screen.screen.active {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: flex-start;
-        gap: 18px;
-        width: 100%;
-        max-width: 1320px;
-        min-width: 0;
-        min-height: 0;
-        height: auto;
-        max-height: none;
-        margin: 0 auto;
-        padding: 12px 0 28px;
-        overflow: visible;
-    }
-
-    #quiz-screen .quiz-timer {
-        align-self: center;
-        flex: 0 0 auto;
-        width: min(320px, 100%);
-    }
-
-    #quiz-screen .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 14px;
-        width: 100%;
-        margin: 0;
-    }
-
-    #quiz-screen .stats-grid .badge {
-        width: 100%;
-        min-width: 0;
-        margin: 0;
-        padding: 14px 18px;
-        text-align: center !important;
-        overflow-wrap: anywhere;
-    }
-
-    #quiz-screen #question,
-    #quiz-screen #quiz-answer-status,
-    #quiz-screen #quiz-expiry-status,
-    #quiz-screen #options-grid,
-    #quiz-screen .question-action-row {
-        width: 100%;
-        max-width: 1160px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    #quiz-screen #question {
-        padding: clamp(22px, 2vw, 34px);
-        font-size: clamp(1.2rem, 1.35vw, 1.55rem);
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
-
-    #quiz-screen .options-grid {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: stretch;
-        gap: 16px;
-    }
-
-    #quiz-screen .options-grid > *,
-    #quiz-screen .options-grid .btn {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        width: 100%;
-        min-width: 0;
-        min-height: 88px;
-        height: auto;
-        padding: 18px 22px;
-        text-align: left;
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
-    #quiz-screen #skip-btn {
-        align-self: center;
-        width: min(240px, 100%);
-        min-height: 48px;
-        margin: 0 auto;
-    }
-
-    #quiz-screen .question-action-row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-        margin-top: 0;
-    }
-
-    #quiz-screen .question-action-row > * {
-        width: 100%;
-        min-width: 0;
-        min-height: 54px;
-        height: auto;
-        padding: 14px 18px;
-        white-space: normal;
-    }
-
-    /* Résultats : synthèse centrée, revue en grille. */
-    #result-screen.screen.active {
-        width: 100%;
-        max-width: 1320px;
-        margin: 0 auto;
-    }
-
-    #result-screen .result-box {
-        width: 100%;
-        max-width: 980px;
-        min-width: 0;
-        margin: 0 auto 28px;
-    }
-
-    #result-screen .details-list {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: 100%;
-        max-width: none;
-        gap: 14px;
-    }
-
-    #result-screen .details-list > * {
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-
-    #result-screen .review-section {
-        width: 100%;
-        max-width: 1160px;
-        margin: 28px auto;
-    }
-
-    #result-screen .review-accordion .review-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-    }
-
-    /* Les écrans bas restent scrollables : aucun contenu n'est enfermé. */
-    .screen.active,
-    #theme-screen.screen.active,
-    #quiz-screen.screen.active,
-    #admin-screen.screen.active,
-    #history-screen.screen.active,
-    #retex-screen.screen.active,
-    #report-screen.screen.active,
-    #result-screen.screen.active {
-        height: auto;
-        max-height: none;
-        min-height: 0;
-        overflow: visible;
-    }
-
-    .legal-section {
-        max-width: 1100px;
-        margin-left: auto;
-        margin-right: auto;
     }
 }
