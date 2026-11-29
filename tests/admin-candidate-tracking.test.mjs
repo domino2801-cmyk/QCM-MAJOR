@@ -73,7 +73,7 @@ test("admin dashboard classifies candidates from the seven DOCTRINE modules", ()
     assert.match(app, /get_admin_candidate_module_progress/);
     assert.match(app, /completed_modules/);
     assert.match(app, /completedCount === 7/);
-    assert.match(app, /completedCount <= 1 && inactiveDays !== null && inactiveDays >= 30/);
+    assert.match(app, /completedCount <= 1 && inactiveDays !== null && inactiveDays >= 17/);
     assert.match(app, /completedCount >= 2/);
     assert.match(app, /"Non prêt"/);
     assert.match(app, /"À suivre"/);
