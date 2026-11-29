@@ -7523,3 +7523,33 @@ body{
     }
 
 }
+/* ==========================================
+   DESKTOP FINAL LAYOUT FIX
+========================================== */
+
+@media screen and (min-width:1101px){
+
+    body{
+        justify-content:flex-start !important;
+        align-items:flex-start !important;
+        padding-top:10px !important;
+    }
+
+    .container{
+        margin-top:0 !important;
+        padding-top:10px !important;
+    }
+
+    #theme-screen{
+        padding-top:0 !important;
+    }
+
+    #theme-screen > .brand-lockup{
+        margin-top:0 !important;
+    }
+
+    #theme-screen > .brand-lockup img{
+        margin-top:0 !important;
+    }
+
+}
