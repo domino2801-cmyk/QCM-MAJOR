@@ -7553,3 +7553,65 @@ body{
     }
 
 }
+/* =====================================
+   DESKTOP VISUAL COMPACT
+===================================== */
+
+@media screen and (min-width:1101px){
+
+    /* Logo */
+
+    #theme-screen > .brand-lockup{
+        margin-bottom:8px !important;
+    }
+
+    /* Titre */
+
+    #theme-screen h1{
+        margin-bottom:2px !important;
+    }
+
+    #theme-screen .subtitle,
+    #theme-welcome-message{
+        margin-bottom:10px !important;
+    }
+
+    /* Bloc principal */
+
+    #theme-screen > .theme-selector-panel{
+        margin-top:0 !important;
+        margin-bottom:14px !important;
+    }
+
+    /* Zone géographique */
+
+    .theme-objective-grid{
+        gap:8px !important;
+    }
+
+    /* Intensité de combat */
+
+    .qty-choice-row{
+        gap:8px !important;
+    }
+
+    /* Zone haute intensité */
+
+    .theme-mode-row{
+        gap:10px !important;
+    }
+
+    /* Bouton principal */
+
+    #start-btn{
+        margin-top:10px !important;
+        margin-bottom:10px !important;
+    }
+
+    /* Boutons bas */
+
+    .theme-bottom-actions{
+        margin-top:6px !important;
+    }
+
+}
