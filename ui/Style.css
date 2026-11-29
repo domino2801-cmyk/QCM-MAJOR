@@ -8323,3 +8323,29 @@ body{
         margin: 8px auto 0;
     }
 }
+
+
+/* CENTAC BM4 — centrage des informations d’accueil sur ordinateur uniquement */
+@media screen and (min-width: 1101px) {
+    #theme-screen > #theme-welcome-message,
+    #theme-screen > #account-summary {
+        display: block;
+        width: 100%;
+        max-width: 1100px;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        text-align: center !important;
+        align-self: center;
+    }
+
+    #theme-screen > #theme-welcome-message {
+        font-size: clamp(1.25rem, 1.5vw, 1.65rem);
+        line-height: 1.4;
+        font-weight: 700;
+    }
+
+    #theme-screen > #account-summary {
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+}
