@@ -105,3 +105,24 @@ test("the dashboard reminder RPC is admin-only and includes only accepted emails
     assert.match(migration, /m\.status = 'sent'/i);
     assert.match(migration, /revoke all on function public\.get_admin_current_inactivity_reminders\(\) from public, anon/i);
 });
+
+test("the dashboard exposes confirmed send and activity timestamps only for the current inactive period", () => {
+    const migration = readFileSync(new URL("../supabase/migrations/20261129120000_admin_inactivity_reminder_dates.sql", import.meta.url), "utf8");
+    assert.match(migration, /get_admin_current_inactivity_reminder_dates/);
+    assert.match(migration, /m\.activity_at = a\.last_seen_at/i);
+    assert.match(migration, /m\.status = 'sent'/i);
+    assert.match(migration, /m\.sent_at is not null/i);
+    assert.match(migration, /'sent_at', m\.sent_at/i);
+    assert.match(migration, /'activity_at', m\.activity_at/i);
+    assert.match(migration, /Administrator access required/i);
+});
+
+test("the red dashboard status waits 48 hours after a confirmed email and clears after renewed activity", () => {
+    const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+    assert.match(source, /get_admin_current_inactivity_reminder_dates/);
+    assert.match(source, /adminInactivityReminderDates = new Map/);
+    assert.match(source, /reminderSentAt \+ \(2 \* 24 \* 60 \* 60 \* 1000\)/);
+    assert.match(source, /lastActivity <= reminderActivityAt/);
+    assert.match(source, /completedCount <= 1 && inactivityDelayElapsed && noActivitySinceReminder/);
+    assert.doesNotMatch(source, /inactiveDays >= (17|30)/);
+});
