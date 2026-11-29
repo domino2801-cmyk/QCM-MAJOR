@@ -6921,3 +6921,185 @@ body {
 .admin-dashboard-cards{grid-template-columns:repeat(5,minmax(0,1fr));}
 .theme-objective-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
 }
+/* =======================================================
+   QCM-MAJOR DESKTOP COMMAND CENTER
+   ECRAN DE SELECTION DES THEMES
+   ======================================================= */
+
+@media screen and (min-width:1400px){
+
+#theme-screen{
+
+    max-width:1600px;
+    margin:auto;
+
+}
+
+/* LOGO ET TITRE */
+
+#theme-screen .brand-lockup{
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+
+    margin-bottom:25px;
+
+}
+
+#theme-screen .brand-lockup img{
+
+    width:80px !important;
+    height:80px !important;
+    margin:0;
+
+}
+
+#theme-screen h1{
+
+    margin:0;
+    padding:0;
+    border:none;
+
+    font-size:2rem;
+
+}
+
+/* PANNEAU PRINCIPAL */
+
+.theme-selector-panel{
+
+    max-width:1350px !important;
+
+    padding:30px;
+
+    border-radius:24px;
+
+}
+
+/* THEMES */
+
+.theme-objective-grid{
+
+    grid-template-columns:
+    repeat(3,1fr);
+
+    gap:18px;
+
+}
+
+/* CARTES */
+
+.theme-objective-btn{
+
+    min-height:110px;
+
+    border-radius:16px;
+
+    padding:18px;
+
+    transition:.25s ease;
+
+}
+
+.theme-objective-btn:hover{
+
+    transform:translateY(-4px);
+
+}
+
+/* NOM DES THEMES */
+
+.theme-objective-name{
+
+    font-size:1rem;
+    line-height:1.4;
+
+}
+
+/* INTENSITE */
+
+.qty-choice-row{
+
+    grid-template-columns:
+    repeat(4,1fr);
+
+    gap:14px;
+
+}
+
+.qty-choice-btn{
+
+    min-height:110px;
+
+}
+
+/* BOUTON PRINCIPAL */
+
+#start-btn{
+
+    max-width:700px;
+
+    min-height:90px;
+
+    margin:30px auto;
+
+}
+
+#start-btn .start-button-label{
+
+    font-size:1.8rem;
+
+}
+
+.start-button-hint{
+
+    font-size:.9rem;
+
+}
+
+/* BOUTONS SECONDAIRES */
+
+.theme-bottom-actions{
+
+    max-width:1350px;
+
+    grid-template-columns:
+    repeat(4,1fr);
+
+    gap:20px;
+
+}
+
+/* EFFET POSTE DE COMMANDEMENT */
+
+.theme-selector-panel{
+
+    position:relative;
+
+    overflow:hidden;
+
+}
+
+.theme-selector-panel::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255,215,0,.04),
+      transparent
+    );
+
+    pointer-events:none;
+
+}
+
+}
