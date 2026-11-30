@@ -1550,6 +1550,25 @@ function formatSpecialtyLabel(specialty) {
     return specialtyLabels[specialty] || specialty || "Spécialité non renseignée";
 }
 
+function configureForumForAccount(account) {
+    const forumLink = document.getElementById("centre-forum-link");
+    if (!forumLink) return;
+
+    const isGuide = String(account?.specialty || "").trim().toUpperCase() === "OG";
+    const descriptions = forumLink.querySelectorAll("small");
+    forumLink.href = isGuide
+        ? "https://tchap.gouv.fr/#/room/#OfficierGuideBM4P2yzPcSsKUh:agent.intradef.tchap.gouv.fr?via=agent.intradef.tchap.gouv.fr"
+        : "https://tchap.gouv.fr/#/room/#Bm4QCArLJuiyp:agent.intradef.tchap.gouv.fr";
+
+    if (descriptions.length < 2) return;
+    descriptions[0].textContent = isGuide
+        ? "Un forum d'échange pour les officiers guide BM4"
+        : "Un forum d'échange pour les candidats BM4";
+    descriptions[1].textContent = isGuide
+        ? 'Lors de votre premier accès, présentez-vous ainsi : "Grade" "Nom" et "Régiment".'
+        : 'Lors de votre premier accès, présentez-vous ainsi : ADC "Nom" du "Régiment" spécialité "XXX".';
+}
+
 function getCandidateLabel(account, candidateId) {
     const normalizedCandidateId = String(candidateId || "candidat-inconnu");
     return account?.name || `Candidat ${normalizedCandidateId.slice(0, 8)}`;
@@ -2025,6 +2044,7 @@ async function recordQcmVisit() {
 }
 
 function showAuthenticatedApp(email, account = getAccounts()[email] || {}) {
+    configureForumForAccount(account);
     void recordQcmVisit();
     const progressionStatus = document.getElementById("progression-status");
     if (progressionStatus) progressionStatus.textContent = "";
