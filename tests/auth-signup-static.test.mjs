@@ -16,6 +16,7 @@ test("register markup keeps required ids and HTML5 constraints", () => {
         'id="register-view"',
         'id="register-form"',
         'id="register-pseudo"',
+        'id="register-annee"',
         'id="register-email"',
         'id="register-password"',
         'id="register-specialty"',
@@ -59,6 +60,7 @@ test("signup flow stores selected specialties and switches to OTP", async () => 
     const form = { elements: [], noValidate: false };
     const fields = {
         pseudo: { id: "register-pseudo", name: "pseudo", value: "Caporal", validity: { valid: true } },
+        annee: { id: "register-annee", name: "annee", value: "2027", validity: { valid: true } },
         email: { id: "register-email", name: "email", value: "Test@Example.com", validity: { valid: true } },
         password: { id: "register-password", name: "password", value: "abc123", validity: { valid: true }, minLength: 6 },
         specialty: { id: "register-specialty", name: "specialty", value: "INF", validity: { valid: true } },
@@ -122,13 +124,14 @@ test("signup flow stores selected specialties and switches to OTP", async () => 
             email: "test@example.com",
             password: "abc123",
             options: {
-                data: { name: "Caporal", specialty }
+                data: { name: "Caporal", specialty, annee: 2027 }
             }
         });
         assert.deepEqual(toPlainJson(pendingSignup), {
             name: "Caporal",
             email: "test@example.com",
-            specialty
+            specialty,
+            annee: 2027
         });
         assert.equal(registerMessageField.innerText, "");
         assert.equal(otpInputsCleared, true);
@@ -186,6 +189,7 @@ test("signup rejects passwords shorter than six characters", async () => {
     const registerMessageField = { innerText: "" };
     const fields = {
         pseudo: { id: "register-pseudo", value: "Caporal", validity: { valid: true } },
+        annee: { id: "register-annee", name: "annee", value: "2027", validity: { valid: true } },
         email: { id: "register-email", value: "test@example.com", validity: { valid: true } },
         password: {
             id: "register-password",
