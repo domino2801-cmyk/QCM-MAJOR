@@ -99,8 +99,16 @@
                         <button class="auth-tab" type="button" data-auth-mode="login">Rallier votre unité</button>
                     </div>
                     <form id="register-form" class="auth-form">
-                        <label for="register-pseudo">Pseudo</label>
-                        <input id="register-pseudo" name="pseudo" type="text" autocomplete="nickname" placeholder="Pseudo de guerre" required>
+                        <div class="register-identity-row">
+                            <div class="register-identity-field">
+                                <label for="register-pseudo">Pseudo</label>
+                                <input id="register-pseudo" name="pseudo" type="text" autocomplete="nickname" placeholder="Pseudo de guerre" required>
+                            </div>
+                            <div class="register-identity-field">
+                                <label for="register-annee">Année</label>
+                                <input id="register-annee" name="annee" type="number" inputmode="numeric" min="2000" max="2100" step="1" placeholder="Session BM4" aria-label="Année de session BM4" required>
+                            </div>
+                        </div>
                         <label for="register-email">Canal d'infiltration du combattant</label>
                         <input id="register-email" name="email" type="email" autocomplete="email" placeholder="candidat@opérateur.fr" required>
                         <label for="register-password">Code de reconnaissance</label>
