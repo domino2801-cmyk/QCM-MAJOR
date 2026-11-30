@@ -8343,3 +8343,36 @@ body {
         line-height: 1.5;
     }
 }
+
+
+/* Inscription candidat : pseudo et année de session sur une même ligne ordinateur. */
+#register-view .register-identity-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr);
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+#register-view .register-identity-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+#register-view .register-identity-field label {
+    margin-top: 4px;
+}
+
+#register-view .register-identity-field input {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 560px) {
+    #register-view .register-identity-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+}
