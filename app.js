@@ -1626,7 +1626,8 @@ function buildAccountFromUser(user, fallback = {}) {
         id: user?.id || fallback.id || null,
         email: normalizeEmail(user?.email || fallback.email || ""),
         name: user?.user_metadata?.name || fallback.name || "",
-        specialty: user?.user_metadata?.specialty || fallback.specialty || ""
+        specialty: user?.user_metadata?.specialty || fallback.specialty || "",
+        annee: Number(user?.user_metadata?.annee || fallback.annee || 0) || null
     };
 }
 
@@ -1643,7 +1644,7 @@ async function fetchProfileForUser(user) {
     try {
         const query = new URLSearchParams({
             id: `eq.${user.id}`,
-            select: "id,email,name,speciality"
+            select: "id,email,name,speciality,annee"
         });
         const data = await supabaseRestRequest(`/profiles?${query.toString()}`, {
             accessToken: getStoredSupabaseSession()?.access_token
@@ -1663,7 +1664,8 @@ async function fetchProfileForUser(user) {
                 id: profile.id || fallback.id,
                 email: normalizeEmail(profile.email || fallback.email || ""),
                 name: profile.name || fallback.name,
-                specialty: profile.speciality || fallback.specialty
+                specialty: profile.speciality || fallback.specialty,
+                annee: Number(profile.annee || fallback.annee || 0) || null
             },
             profileMissing: false
         };
@@ -1699,7 +1701,8 @@ async function upsertProfileForUser(user, profile = {}, accessToken = getStoredS
         const profileBase = {
             id: user.id,
             email: account.email,
-            name: account.name
+            name: account.name,
+            annee: account.annee
         };
         const profileRequest = payload => supabaseRestRequest("/profiles?on_conflict=id", {
             method: "POST",
@@ -1709,10 +1712,10 @@ async function upsertProfileForUser(user, profile = {}, accessToken = getStoredS
         });
 
         try {
-            await profileRequest({ ...profileBase, speciality: account.specialty });
+            await profileRequest({ ...profileBase, speciality: account.specialty, annee: account.annee });
         } catch (primaryError) {
             try {
-                await profileRequest({ ...profileBase, specialty: account.specialty });
+                await profileRequest({ ...profileBase, specialty: account.specialty, annee: account.annee });
             } catch {
                 throw primaryError;
             }
@@ -4779,15 +4782,17 @@ async function handleRegisterSubmit(event) {
         "register-message",
         "Le champ pseudo est introuvable. Rechargez la page puis réessayez."
     );
+    const anneeField = getRequiredFormElement(registerForm, "annee", "register-message", "Le champ année de session BM4 est introuvable.");
     const emailField = getRequiredFormElement(registerForm, "email", "register-message", "Le champ email est introuvable.");
     const passwordField = getRequiredFormElement(registerForm, "password", "register-message", "Le champ code de reconnaissance est introuvable.");
     const specialtyField = getRequiredFormElement(registerForm, "specialty", "register-message", "Le champ spécialité est introuvable.");
 
-    if (!pseudoField || !emailField || !passwordField || !specialtyField) {
+    if (!pseudoField || !anneeField || !emailField || !passwordField || !specialtyField) {
         return;
     }
 
     const name = pseudoField.value.trim();
+    const annee = Number(anneeField.value);
     const email = normalizeEmail(emailField.value);
     const password = passwordField.value;
     if (isProfessionalEmail(email)) {
@@ -4806,6 +4811,12 @@ async function handleRegisterSubmit(event) {
         ? specialtyOtherField?.value.trim() || ""
         : selectedSpecialty;
 
+    if (!Number.isInteger(annee) || annee < 2000 || annee > 2100) {
+        setAuthMessage("register-message", "Saisissez une année de session BM4 valide.");
+        anneeField.focus?.();
+        return;
+    }
+
     if (!name || !specialty) {
         setAuthMessage("register-message", selectedSpecialty === "OTHER"
             ? "Précisez votre spécialité avant de créer le compte."
@@ -4822,13 +4833,13 @@ async function handleRegisterSubmit(event) {
             email,
             password,
             options: {
-                data: { name, specialty }
+                data: { name, specialty, annee }
             }
         });
 
-        setPendingSignup({ name, email, specialty });
+        setPendingSignup({ name, email, specialty, annee });
         if (data?.user && data?.session?.access_token) {
-            await upsertProfileForUser(data.user, { name, email, specialty }, data.session.access_token);
+            await upsertProfileForUser(data.user, { name, email, specialty, annee }, data.session.access_token);
         }
         clearAuthMessages();
         clearOtpInputs();
