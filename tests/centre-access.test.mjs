@@ -23,7 +23,7 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(html, /id="centre-quiz-btn"[\s\S]*?public\/icons\/icon-512\.png[\s\S]*?Question pour un Major/);
     assert.match(html, /id="centre-forum-link"[^>]*href="https:\/\/tchap\.gouv\.fr\/#\/room\/#Bm4QCArLJuiyp:agent\.intradef\.tchap\.gouv\.fr"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
     assert.match(html, /id="centre-forum-link"[\s\S]*?tchap-logo\.png[\s\S]*?FORUM[\s\S]*?Un forum d'échange pour les candidats BM4/);
-    assert.match(html, /id="centre-forum-link"[\s\S]*?ADC "Nom" du "Régiment" spécialité "XXX"/);
+    assert.match(html, /id="centre-forum-link"[\s\S]*?ADC "Nom" du "Régiment" spécialité "XXX"/);\n    assert.match(app, /function configureForumForAccount\(account\)/);\n    assert.match(app, /const isGuide = String\(account\?\.specialty \|\| ""\)\.trim\(\)\.toUpperCase\(\) === "OG"/);\n    assert.match(app, /OfficierGuideBM4P2yzPcSsKUh:agent\.intradef\.tchap\.gouv\.fr\?via=agent\.intradef\.tchap\.gouv\.fr/);\n    assert.match(app, /Un forum d\x27échange pour les officiers guide BM4/);\n    assert.match(app, /"Grade" "Nom" et "Régiment"/);\n    assert.match(app, /configureForumForAccount\(account\);/);
     assert.match(html, /id="centre-logout-btn"/);
     assert.match(app, /getElementById\("centre-logout-btn"\)\.addEventListener\("click", logoutCandidate\)/);
     assert.match(app, /link: document\.getElementById\("centre-doctrine-link"\),\s*status: document\.getElementById\("centre-doctrine-status"\)/);
