@@ -1594,6 +1594,9 @@ function cacheAccount(account) {
         name: account.name || "",
         specialty: account.specialty || "",
         blocked: account.blocked ?? cachedAccounts[account.email]?.blocked ?? false,
+        concours: account.concours || "BM4",
+        voie: account.voie || null,
+        annee: account.annee || null,
         createdAt: account.createdAt || cachedAccounts[account.email]?.createdAt || ""
     };
 }
@@ -1646,7 +1649,9 @@ function buildAccountFromUser(user, fallback = {}) {
         email: normalizeEmail(user?.email || fallback.email || ""),
         name: user?.user_metadata?.name || fallback.name || "",
         specialty: user?.user_metadata?.specialty || fallback.specialty || "",
-        annee: Number(user?.user_metadata?.annee || fallback.annee || 0) || null
+        annee: Number(user?.user_metadata?.annee || fallback.annee || 0) || null,
+        concours: user?.user_metadata?.concours || fallback.concours || "BM4",
+        voie: user?.user_metadata?.voie || fallback.voie || null
     };
 }
 
@@ -1663,7 +1668,7 @@ async function fetchProfileForUser(user) {
     try {
         const query = new URLSearchParams({
             id: `eq.${user.id}`,
-            select: "id,email,name,speciality,annee"
+            select: "id,email,name,speciality,specialite,concours,voie,annee"
         });
         const data = await supabaseRestRequest(`/profiles?${query.toString()}`, {
             accessToken: getStoredSupabaseSession()?.access_token
@@ -1683,8 +1688,10 @@ async function fetchProfileForUser(user) {
                 id: profile.id || fallback.id,
                 email: normalizeEmail(profile.email || fallback.email || ""),
                 name: profile.name || fallback.name,
-                specialty: profile.speciality || fallback.specialty,
-                annee: Number(profile.annee || fallback.annee || 0) || null
+                specialty: profile.specialite || profile.speciality || fallback.specialty,
+                annee: Number(profile.annee || fallback.annee || 0) || null,
+                concours: profile.concours || fallback.concours || "BM4",
+                voie: profile.voie || null
             },
             profileMissing: false
         };
@@ -1721,7 +1728,9 @@ async function upsertProfileForUser(user, profile = {}, accessToken = getStoredS
             id: user.id,
             email: account.email,
             name: account.name,
-            annee: account.annee
+            annee: account.annee || null,
+            concours: account.concours || "BM4",
+            voie: account.voie || null
         };
         const profileRequest = payload => supabaseRestRequest("/profiles?on_conflict=id", {
             method: "POST",
@@ -1731,10 +1740,18 @@ async function upsertProfileForUser(user, profile = {}, accessToken = getStoredS
         });
 
         try {
-            await profileRequest({ ...profileBase, speciality: account.specialty, annee: account.annee });
+            await profileRequest({
+                ...profileBase,
+                speciality: account.specialty,
+                specialite: account.specialty
+            });
         } catch (primaryError) {
             try {
-                await profileRequest({ ...profileBase, specialty: account.specialty, annee: account.annee });
+                await profileRequest({
+                    ...profileBase,
+                    specialty: account.specialty,
+                    specialite: account.specialty
+                });
             } catch {
                 throw primaryError;
             }
@@ -1880,8 +1897,16 @@ function getRegisterValidationMessage(field) {
         if (field.id === "register-pseudo") return "Le pseudo candidat est requis.";
         if (field.id === "register-email") return "L’adresse mail du candidat est requise.";
         if (field.id === "register-password") return "Le code de reconnaissance du candidat est requis.";
-        if (field.id === "register-specialty") return "Sélectionnez une spécialité BM4 avant de créer le compte.";
+        if (field.id === "register-concours") return "Sélectionnez un concours avant de créer le compte.";
+        if (field.id === "register-voie") return "Sélectionnez une voie pour ce concours.";
+        if (field.id === "register-annee") return "Saisissez une année de session BM4 valide.";
+        if (field.id === "register-specialty") return "Sélectionnez une spécialité pour ce concours avant de créer le compte.";
         if (field.id === "register-specialty-other") return "Précisez votre spécialité avant de créer le compte.";
+    }
+
+    if (["rangeOverflow", "rangeUnderflow", "stepMismatch"].some(constraint => field.validity[constraint]) &&
+        field.id === "register-annee") {
+        return "Saisissez une année de session BM4 valide.";
     }
 
     if (field.validity.typeMismatch && field.id === "register-email") {
@@ -1912,6 +1937,66 @@ function initializeRegisterFormValidation() {
 
     const specialtySelect = document.getElementById("register-specialty");
     const specialtyOtherInput = document.getElementById("register-specialty-other");
+    const concoursSelect = document.getElementById("register-concours");
+    const voieSelect = document.getElementById("register-voie");
+    const voieLabel = document.getElementById("register-voie-label");
+    const specialtyLabel = document.getElementById("register-specialty-label");
+    const anneeField = document.getElementById("register-annee");
+    const anneeLabel = registerForm.querySelector('label[for="register-annee"]');
+    const bm4SpecialtyOptions = specialtySelect
+        ? [...specialtySelect.options].slice(1).map(option => [option.value, option.textContent])
+        : [];
+    const specialtyOptions = {
+        BM4: bm4SpecialtyOptions,
+        ODS: [
+            ["GEN", "GEN - Génie"], ["GRH", "GRH - Gestion des ressources humaines"],
+            ["INF", "INF - Infanterie"], ["TOI", "TOI - Transmissions et systèmes d’information"],
+            ["BLD", "BLD - Combat des blindés"], ["OTHER", "Autre (à préciser)"]
+        ],
+        EMIA: [
+            ["GEN", "GEN - Génie"], ["GRH", "GRH - Gestion des ressources humaines"],
+            ["INF", "INF - Infanterie"], ["TOI", "TOI - Transmissions et systèmes d’information"],
+            ["BLD", "BLD - Combat des blindés"], ["OTHER", "Autre (à préciser)"]
+        ]
+    };
+    const voieOptions = {
+        ODS: [["COA", "COA — Corps des officiers des armes"], ["CTA", "CTA — Corps technique et administratif"]],
+        EMIA: [["EPREUVES", "Admission sur épreuves"], ["TITRES", "Admission sur titres"]]
+    };
+    const updateContestFields = () => {
+        if (!concoursSelect || !voieSelect || !specialtySelect) return;
+        const concours = concoursSelect.value || "BM4";
+        const voies = voieOptions[concours] || [];
+        if (voieLabel) voieLabel.hidden = voies.length === 0;
+        voieSelect.hidden = voies.length === 0;
+        voieSelect.required = voies.length > 0;
+        const previousVoie = voieSelect.value;
+        voieSelect.replaceChildren(new Option("Sélectionner une voie", ""));
+        voies.forEach(([value, label]) => voieSelect.add(new Option(label, value)));
+        if (voies.some(([value]) => value === previousVoie)) {
+            voieSelect.value = previousVoie;
+        }
+
+        const previousSpecialty = specialtySelect.value;
+        specialtySelect.replaceChildren(new Option("Sélectionner une spécialité", ""));
+        (specialtyOptions[concours] || specialtyOptions.BM4).forEach(([value, label]) => {
+            specialtySelect.add(new Option(label, value));
+        });
+        if ([...specialtySelect.options].some(option => option.value === previousSpecialty)) {
+            specialtySelect.value = previousSpecialty;
+        }
+        specialtyLabel.textContent = concours === "BM4" ? "Spécialité BM4" :
+            concours === "ODS" ? "Domaine de spécialité ODS" : "Domaine de spécialité EMIA";
+        if (anneeField) anneeField.required = concours === "BM4";
+        if (anneeLabel) {
+            anneeLabel.textContent = concours === "BM4" ? "Année de session BM4" : "Année de session (facultative)";
+        }
+        specialtySelect.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    if (concoursSelect && voieSelect) {
+        concoursSelect.addEventListener("change", updateContestFields);
+        updateContestFields();
+    }
     if (specialtySelect && specialtyOtherInput) {
         const syncSpecialtyOtherVisibility = () => {
             const isOther = specialtySelect.value === "OTHER";
@@ -4805,14 +4890,18 @@ async function handleRegisterSubmit(event) {
     const anneeField = getRequiredFormElement(registerForm, "annee", "register-message", "Le champ année de session BM4 est introuvable.");
     const emailField = getRequiredFormElement(registerForm, "email", "register-message", "Le champ email est introuvable.");
     const passwordField = getRequiredFormElement(registerForm, "password", "register-message", "Le champ code de reconnaissance est introuvable.");
+    const concoursField = getRequiredFormElement(registerForm, "concours", "register-message", "Le champ concours est introuvable.");
+    const voieField = getRequiredFormElement(registerForm, "voie", "register-message", "Le champ voie est introuvable.");
     const specialtyField = getRequiredFormElement(registerForm, "specialty", "register-message", "Le champ spécialité est introuvable.");
 
-    if (!pseudoField || !anneeField || !emailField || !passwordField || !specialtyField) {
+    if (!pseudoField || !anneeField || !emailField || !passwordField ||
+        !concoursField || !voieField || !specialtyField) {
         return;
     }
 
     const name = pseudoField.value.trim();
-    const annee = Number(anneeField.value);
+    const concours = concoursField.value || "BM4";
+    const annee = anneeField.value.trim() ? Number(anneeField.value) : null;
     const email = normalizeEmail(emailField.value);
     const password = passwordField.value;
     if (isProfessionalEmail(email)) {
@@ -4826,23 +4915,29 @@ async function handleRegisterSubmit(event) {
         return;
     }
     const selectedSpecialty = specialtyField.value.trim();
+    const voie = voieField.value || null;
     const specialtyOtherField = registerForm.elements.namedItem("specialtyOther");
     const specialty = selectedSpecialty === "OTHER"
         ? specialtyOtherField?.value.trim() || ""
         : selectedSpecialty;
 
-    if (!Number.isInteger(annee) || annee < 2000 || annee > 2100) {
+    if ((concours === "BM4" || annee !== null) &&
+        (!Number.isInteger(annee) || annee < 2000 || annee > 2100)) {
         setAuthMessage("register-message", "Saisissez une année de session BM4 valide.");
         anneeField.focus?.();
         return;
     }
 
-    if (!name || !specialty) {
+    if (!name || !specialty || (concours !== "BM4" && !voie)) {
         setAuthMessage("register-message", selectedSpecialty === "OTHER"
             ? "Précisez votre spécialité avant de créer le compte."
-            : "Tous les champs du profil candidat sont requis.");
+            : concours !== "BM4" && !voie
+                ? "Sélectionnez une voie pour le concours choisi."
+                : "Tous les champs du profil candidat sont requis.");
         if (selectedSpecialty === "OTHER") {
             specialtyOtherField?.focus?.();
+        } else if (concours !== "BM4" && !voie) {
+            voieField.focus?.();
         }
         return;
     }
@@ -4853,13 +4948,17 @@ async function handleRegisterSubmit(event) {
             email,
             password,
             options: {
-                data: { name, specialty, annee }
+                data: { name, specialty, concours, voie, annee }
             }
         });
 
-        setPendingSignup({ name, email, specialty, annee });
+        setPendingSignup({ name, email, specialty, concours, voie, annee });
         if (data?.user && data?.session?.access_token) {
-            await upsertProfileForUser(data.user, { name, email, specialty, annee }, data.session.access_token);
+            await upsertProfileForUser(
+                data.user,
+                { name, email, specialty, concours, voie, annee },
+                data.session.access_token
+            );
         }
         clearAuthMessages();
         clearOtpInputs();

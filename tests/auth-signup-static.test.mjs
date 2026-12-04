@@ -63,6 +63,8 @@ test("signup flow stores selected specialties and switches to OTP", async () => 
         annee: { id: "register-annee", name: "annee", value: "2027", validity: { valid: true } },
         email: { id: "register-email", name: "email", value: "Test@Example.com", validity: { valid: true } },
         password: { id: "register-password", name: "password", value: "abc123", validity: { valid: true }, minLength: 6 },
+        concours: { id: "register-concours", name: "concours", value: "BM4", validity: { valid: true } },
+        voie: { id: "register-voie", name: "voie", value: "", validity: { valid: true } },
         specialty: { id: "register-specialty", name: "specialty", value: "INF", validity: { valid: true } },
         "register-message": registerMessageField
     };
@@ -109,12 +111,17 @@ test("signup flow stores selected specialties and switches to OTP", async () => 
         }
     });
 
-    for (const [specialty, label] of [
-        ["INF", "INF - Infanterie"],
-        ["OG", "OG - Officier guide"],
-        ["EMIA", "EMIA - École militaire interarmes"]
+    for (const [concours, voie, specialty, label, year] of [
+        ["BM4", "", "INF", "INF - Infanterie", "2027"],
+        ["BM4", "", "OG", "OG - Officier guide", "2027"],
+        ["BM4", "", "EMIA", "EMIA - École militaire interarmes", "2027"],
+        ["ODS", "COA", "GEN", null, ""],
+        ["EMIA", "TITRES", "TOI", null, ""]
     ]) {
-        assert.ok(html.includes(`<option value="${specialty}">${label}</option>`));
+        if (label) assert.ok(html.includes(`<option value="${specialty}">${label}</option>`));
+        fields.concours.value = concours;
+        fields.voie.value = voie;
+        fields.annee.value = year;
         fields.specialty.value = specialty;
         await submitHandler({
             preventDefault() {},
@@ -124,14 +131,22 @@ test("signup flow stores selected specialties and switches to OTP", async () => 
             email: "test@example.com",
             password: "abc123",
             options: {
-                data: { name: "Caporal", specialty, annee: 2027 }
+                data: {
+                    name: "Caporal",
+                    specialty,
+                    concours,
+                    voie: voie || null,
+                    annee: year ? Number(year) : null
+                }
             }
         });
         assert.deepEqual(toPlainJson(pendingSignup), {
             name: "Caporal",
             email: "test@example.com",
             specialty,
-            annee: 2027
+            concours,
+            voie: voie || null,
+            annee: year ? Number(year) : null
         });
         assert.equal(registerMessageField.innerText, "");
         assert.equal(otpInputsCleared, true);
@@ -191,6 +206,8 @@ test("signup rejects passwords shorter than six characters", async () => {
         pseudo: { id: "register-pseudo", value: "Caporal", validity: { valid: true } },
         annee: { id: "register-annee", name: "annee", value: "2027", validity: { valid: true } },
         email: { id: "register-email", value: "test@example.com", validity: { valid: true } },
+        concours: { id: "register-concours", name: "concours", value: "BM4", validity: { valid: true } },
+        voie: { id: "register-voie", name: "voie", value: "", validity: { valid: true } },
         password: {
             id: "register-password",
             name: "password",

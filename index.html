@@ -113,7 +113,17 @@
                         <input id="register-email" name="email" type="email" autocomplete="email" placeholder="candidat@opérateur.fr" required>
                         <label for="register-password">Code de reconnaissance</label>
                         <input id="register-password" name="password" type="password" minlength="6" autocomplete="new-password" placeholder="............" title="Le code de reconnaissance doit contenir au moins 6 caractères." required>
-                        <label for="register-specialty">Spécialité BM4</label>
+                        <label for="register-concours">Concours préparé</label>
+                        <select id="register-concours" name="concours" required>
+                            <option value="BM4" selected>BM4 — Brevet militaire de 4e niveau</option>
+                            <option value="ODS">ODS — Officier des domaines de spécialité</option>
+                            <option value="EMIA">EMIA — École militaire interarmes</option>
+                        </select>
+                        <label for="register-voie" id="register-voie-label" hidden>Voie du concours</label>
+                        <select id="register-voie" name="voie" hidden>
+                            <option value="">Sélectionner une voie</option>
+                        </select>
+                        <label for="register-specialty" id="register-specialty-label">Spécialité BM4</label>
                         <select id="register-specialty" name="specialty" required>
                             <option value="">Sélectionner une spécialité</option>
                             <option value="INF">INF - Infanterie</option>
