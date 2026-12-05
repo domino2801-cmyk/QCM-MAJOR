@@ -1550,6 +1550,21 @@ function formatSpecialtyLabel(specialty) {
     return specialtyLabels[specialty] || specialty || "Spécialité non renseignée";
 }
 
+function configureCentreForAccount(account) {
+    const isOds = String(account?.concours || "").trim().toUpperCase() === "ODS";
+    const centreScreen = document.getElementById("centre-screen");
+    const centreTitle = document.getElementById("centre-title");
+    const forumLink = document.getElementById("centre-forum-link");
+
+    if (centreTitle) {
+        centreTitle.textContent = isOds
+            ? "Centre d'entraînement au combat"
+            : "Centre d'entraînement au combat du BM4";
+    }
+    if (centreScreen) centreScreen.dataset.concours = isOds ? "ODS" : "BM4";
+    if (forumLink) forumLink.hidden = isOds;
+}
+
 function configureForumForAccount(account) {
     const forumLink = document.getElementById("centre-forum-link");
     if (!forumLink) return;
@@ -2129,6 +2144,7 @@ async function recordQcmVisit() {
 }
 
 function showAuthenticatedApp(email, account = getAccounts()[email] || {}) {
+    configureCentreForAccount(account);
     configureForumForAccount(account);
     void recordQcmVisit();
     const progressionStatus = document.getElementById("progression-status");

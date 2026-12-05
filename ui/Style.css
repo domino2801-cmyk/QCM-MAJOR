@@ -4837,6 +4837,14 @@ body {
     cursor: pointer;
 }
 
+#centre-screen #centre-forum-link[hidden] {
+    display: none !important;
+}
+
+#centre-screen[data-concours="ODS"] #centre-quiz-btn {
+    grid-column: 3;
+}
+
 .centre-access-card:hover,
 .centre-access-card:focus-visible {
     border-color: #e2c36d;
@@ -4864,6 +4872,10 @@ body {
 @media (max-width: 700px) {
     .centre-access-grid {
         grid-template-columns: 1fr;
+    }
+
+    #centre-screen[data-concours="ODS"] #centre-quiz-btn {
+        grid-column: 1;
     }
 
     .centre-access-card {

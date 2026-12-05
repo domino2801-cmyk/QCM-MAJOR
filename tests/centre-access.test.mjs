@@ -24,6 +24,13 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(html, /id="centre-forum-link"[^>]*href="https:\/\/tchap\.gouv\.fr\/#\/room\/#Bm4QCArLJuiyp:agent\.intradef\.tchap\.gouv\.fr"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
     assert.match(html, /id="centre-forum-link"[\s\S]*?tchap-logo\.png[\s\S]*?FORUM[\s\S]*?Un forum d'échange pour les candidats BM4/);
     assert.match(html, /id="centre-forum-link"[\s\S]*?ADC "Nom" du "Régiment" spécialité "XXX"/);
+    assert.match(html, /id="centre-title"[^>]*>Centre d'entraînement au combat du BM4<\/h1>/);
+    assert.match(app, /function configureCentreForAccount\(account\)/);
+    assert.match(app, /const isOds = String\(account\?\.concours \|\| ""\)\.trim\(\)\.toUpperCase\(\) === "ODS"/);
+    assert.match(app, /configureCentreForAccount\(account\);/);
+    assert.match(app, /Centre d'entraînement au combat du BM4/);
+    assert.match(app, /Centre d'entraînement au combat"/);
+    assert.match(app, /if \(forumLink\) forumLink\.hidden = isOds;/);
     assert.match(app, /function configureForumForAccount\(account\)/);
     assert.match(app, /const isGuide = String\(account\?\.specialty \|\| ""\)\.trim\(\)\.toUpperCase\(\) === "OG"/);
     assert.match(app, /OfficierGuideBM4P2yzPcSsKUh:agent\.intradef\.tchap\.gouv\.fr\?via=agent\.intradef\.tchap\.gouv\.fr/);
@@ -35,7 +42,39 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(app, /link: document\.getElementById\("centre-doctrine-link"\),\s*status: document\.getElementById\("centre-doctrine-status"\)/);
     assert.match(css, /\.centre-access-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
     assert.match(css, /\.centre-access-card\s*\{[^}]*justify-content:\s*flex-start/);
+    assert.match(css, /#centre-screen #centre-forum-link\[hidden\]\s*\{\s*display:\s*none !important;/);
+    assert.match(css, /#centre-screen\[data-concours="ODS"\] #centre-quiz-btn\s*\{\s*grid-column:\s*3;/);
     assert.match(css, /@media \(max-width: 700px\)\s*\{\s*\.centre-access-grid\s*\{\s*grid-template-columns: 1fr/);
+    assert.match(css, /@media \(max-width: 700px\)[\s\S]*?#centre-screen\[data-concours="ODS"\] #centre-quiz-btn\s*\{\s*grid-column:\s*1;/);
+});
+
+test("un candidat ODS voit le titre adapté, le forum masqué et Question pour un Major à droite", () => {
+    const configureCentre = app.match(/function configureCentreForAccount\(account\) \{[\s\S]*?\r?\n\}/);
+    assert.ok(configureCentre);
+
+    const centreTitle = { textContent: "" };
+    const centreScreen = { dataset: {} };
+    const forumLink = { hidden: false };
+    const context = {
+        document: {
+            getElementById(id) {
+                return {
+                    "centre-title": centreTitle,
+                    "centre-screen": centreScreen,
+                    "centre-forum-link": forumLink
+                }[id] || null;
+            }
+        }
+    };
+    vm.runInNewContext(`${configureCentre[0]}\nconfigureCentreForAccount({ concours: "ODS" });`, context);
+    assert.equal(centreTitle.textContent, "Centre d'entraînement au combat");
+    assert.equal(centreScreen.dataset.concours, "ODS");
+    assert.equal(forumLink.hidden, true);
+
+    vm.runInNewContext("configureCentreForAccount({ concours: 'BM4' });", context);
+    assert.equal(centreTitle.textContent, "Centre d'entraînement au combat du BM4");
+    assert.equal(centreScreen.dataset.concours, "BM4");
+    assert.equal(forumLink.hidden, false);
 });
 
 test("le choix QCM ouvre les zones et permet de revenir au centre", () => {
