@@ -4837,7 +4837,8 @@ body {
     cursor: pointer;
 }
 
-#centre-screen #centre-forum-link[hidden] {
+#centre-screen #centre-forum-link[hidden],
+#centre-screen #centre-quiz-btn[hidden] {
     display: none !important;
 }
 
