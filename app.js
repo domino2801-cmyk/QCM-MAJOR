@@ -1556,6 +1556,7 @@ function configureCentreForAccount(account) {
     const centreScreen = document.getElementById("centre-screen");
     const centreTitle = document.getElementById("centre-title");
     const forumLink = document.getElementById("centre-forum-link");
+    const quizButton = document.getElementById("centre-quiz-btn");
 
     if (centreTitle) {
         centreTitle.textContent = isOds || isGuide
@@ -1564,6 +1565,7 @@ function configureCentreForAccount(account) {
     }
     if (centreScreen) centreScreen.dataset.concours = isOds ? "ODS" : "BM4";
     if (forumLink) forumLink.hidden = isOds;
+    if (quizButton) quizButton.hidden = isGuide;
 }
 
 function configureForumForAccount(account) {
