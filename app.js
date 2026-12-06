@@ -1552,12 +1552,13 @@ function formatSpecialtyLabel(specialty) {
 
 function configureCentreForAccount(account) {
     const isOds = String(account?.concours || "").trim().toUpperCase() === "ODS";
+    const isGuide = String(account?.specialty || "").trim().toUpperCase() === "OG";
     const centreScreen = document.getElementById("centre-screen");
     const centreTitle = document.getElementById("centre-title");
     const forumLink = document.getElementById("centre-forum-link");
 
     if (centreTitle) {
-        centreTitle.textContent = isOds
+        centreTitle.textContent = isOds || isGuide
             ? "Centre d'entraînement au combat"
             : "Centre d'entraînement au combat du BM4";
     }

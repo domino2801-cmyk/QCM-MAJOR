@@ -26,6 +26,7 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(html, /id="centre-forum-link"[\s\S]*?ADC "Nom" du "Régiment" spécialité "XXX"/);
     assert.match(html, /id="centre-title"[^>]*>Centre d'entraînement au combat du BM4<\/h1>/);
     assert.match(app, /function configureCentreForAccount\(account\)/);
+    assert.match(app, /const isGuide = String\(account\?\.specialty \|\| ""\)\.trim\(\)\.toUpperCase\(\) === "OG"/);
     assert.match(app, /const isOds = String\(account\?\.concours \|\| ""\)\.trim\(\)\.toUpperCase\(\) === "ODS"/);
     assert.match(app, /configureCentreForAccount\(account\);/);
     assert.match(app, /Centre d'entraînement au combat du BM4/);
@@ -73,6 +74,10 @@ test("un candidat ODS voit le titre adapté, le forum masqué et Question pour u
 
     vm.runInNewContext("configureCentreForAccount({ concours: 'BM4' });", context);
     assert.equal(centreTitle.textContent, "Centre d'entraînement au combat du BM4");
+    vm.runInNewContext("configureCentreForAccount({ concours: 'BM4', specialty: 'OG' });", context);
+    assert.equal(centreTitle.textContent, "Centre d'entraînement au combat");
+    assert.equal(centreScreen.dataset.concours, "BM4");
+    assert.equal(forumLink.hidden, false);
     assert.equal(centreScreen.dataset.concours, "BM4");
     assert.equal(forumLink.hidden, false);
 });
