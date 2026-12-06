@@ -32,6 +32,8 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(app, /Centre d'entraînement au combat du BM4/);
     assert.match(app, /Centre d'entraînement au combat"/);
     assert.match(app, /if \(forumLink\) forumLink\.hidden = isOds;/);
+    assert.match(app, /if \(quizButton\) quizButton\.hidden = isGuide;/);
+    assert.match(css, /#centre-screen #centre-quiz-btn\\[hidden\\]\\s*\\{\\s*display: none !important;/);
     assert.match(app, /function configureForumForAccount\(account\)/);
     assert.match(app, /const isGuide = String\(account\?\.specialty \|\| ""\)\.trim\(\)\.toUpperCase\(\) === "OG"/);
     assert.match(app, /OfficierGuideBM4P2yzPcSsKUh:agent\.intradef\.tchap\.gouv\.fr\?via=agent\.intradef\.tchap\.gouv\.fr/);
@@ -56,13 +58,15 @@ test("un candidat ODS voit le titre adapté, le forum masqué et Question pour u
     const centreTitle = { textContent: "" };
     const centreScreen = { dataset: {} };
     const forumLink = { hidden: false };
+    const quizButton = { hidden: false };
     const context = {
         document: {
             getElementById(id) {
                 return {
                     "centre-title": centreTitle,
                     "centre-screen": centreScreen,
-                    "centre-forum-link": forumLink
+                    "centre-forum-link": forumLink,
+                    "centre-quiz-btn": quizButton
                 }[id] || null;
             }
         }
@@ -71,6 +75,7 @@ test("un candidat ODS voit le titre adapté, le forum masqué et Question pour u
     assert.equal(centreTitle.textContent, "Centre d'entraînement au combat");
     assert.equal(centreScreen.dataset.concours, "ODS");
     assert.equal(forumLink.hidden, true);
+    assert.equal(quizButton.hidden, false);
 
     vm.runInNewContext("configureCentreForAccount({ concours: 'BM4' });", context);
     assert.equal(centreTitle.textContent, "Centre d'entraînement au combat du BM4");
@@ -78,6 +83,7 @@ test("un candidat ODS voit le titre adapté, le forum masqué et Question pour u
     assert.equal(centreTitle.textContent, "Centre d'entraînement au combat");
     assert.equal(centreScreen.dataset.concours, "BM4");
     assert.equal(forumLink.hidden, false);
+    assert.equal(quizButton.hidden, true);
     assert.equal(centreScreen.dataset.concours, "BM4");
     assert.equal(forumLink.hidden, false);
 });
