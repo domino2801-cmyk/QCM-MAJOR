@@ -4842,7 +4842,8 @@ body {
     display: none !important;
 }
 
-#centre-screen[data-concours="ODS"] #centre-quiz-btn {
+#centre-screen[data-concours="ODS"] #centre-quiz-btn,
+#centre-screen #centre-forum-link {
     grid-column: 3;
 }
 
@@ -4875,7 +4876,8 @@ body {
         grid-template-columns: 1fr;
     }
 
-    #centre-screen[data-concours="ODS"] #centre-quiz-btn {
+    #centre-screen[data-concours="ODS"] #centre-quiz-btn,
+    #centre-screen #centre-forum-link {
         grid-column: 1;
     }
 
