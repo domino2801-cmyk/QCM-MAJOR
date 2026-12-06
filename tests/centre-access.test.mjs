@@ -33,7 +33,7 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(app, /Centre d'entraînement au combat"/);
     assert.match(app, /if \(forumLink\) forumLink\.hidden = isOds;/);
     assert.match(app, /if \(quizButton\) quizButton\.hidden = isGuide;/);
-    assert.match(css, /#centre-screen #centre-quiz-btn\\[hidden\\]\\s*\\{\\s*display: none !important;/);
+    assert.match(css, /#centre-screen #centre-quiz-btn\[hidden\]\s*\{\s*display: none !important;/);
     assert.match(app, /function configureForumForAccount\(account\)/);
     assert.match(app, /const isGuide = String\(account\?\.specialty \|\| ""\)\.trim\(\)\.toUpperCase\(\) === "OG"/);
     assert.match(app, /OfficierGuideBM4P2yzPcSsKUh:agent\.intradef\.tchap\.gouv\.fr\?via=agent\.intradef\.tchap\.gouv\.fr/);
