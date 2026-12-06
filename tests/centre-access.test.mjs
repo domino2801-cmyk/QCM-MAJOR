@@ -45,6 +45,8 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(app, /link: document\.getElementById\("centre-doctrine-link"\),\s*status: document\.getElementById\("centre-doctrine-status"\)/);
     assert.match(css, /\.centre-access-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
     assert.match(css, /\.centre-access-card\s*\{[^}]*justify-content:\s*flex-start/);
+    assert.match(css, /#centre-screen #centre-forum-link\s*\{\s*grid-column: 3;/);
+    assert.match(css, /#centre-screen #centre-forum-link\s*\{\s*grid-column: 1;/);
     assert.match(css, /#centre-screen #centre-forum-link\[hidden\]\s*\{\s*display:\s*none !important;/);
     assert.match(css, /#centre-screen\[data-concours="ODS"\] #centre-quiz-btn\s*\{\s*grid-column:\s*3;/);
     assert.match(css, /@media \(max-width: 700px\)\s*\{\s*\.centre-access-grid\s*\{\s*grid-template-columns: 1fr/);
