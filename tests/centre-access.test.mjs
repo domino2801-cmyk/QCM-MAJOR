@@ -50,7 +50,7 @@ test("le centre propose les espaces Armoire, QCM et forum, avec une déconnexion
     assert.match(css, /#centre-screen #centre-forum-link\[hidden\]\s*\{\s*display:\s*none !important;/);
     assert.match(css, /#centre-screen\[data-concours="ODS"\] #centre-quiz-btn\s*\{\s*grid-column:\s*3;/);
     assert.match(css, /@media \(max-width: 700px\)\s*\{\s*\.centre-access-grid\s*\{\s*grid-template-columns: 1fr/);
-    assert.match(css, /@media \(max-width: 700px\)[\s\S]*?#centre-screen\[data-concours="ODS"\] #centre-quiz-btn\s*\{\s*grid-column:\s*1;/);
+    assert.match(css, /@media \(max-width: 700px\)[\s\S]*?#centre-screen\[data-concours="ODS"\] #centre-quiz-btn,[\s\S]*?#centre-screen #centre-forum-link\s*\{\s*grid-column:\s*1;/);
 });
 
 test("un candidat ODS voit le titre adapté, le forum masqué et Question pour un Major à droite", () => {
