@@ -1348,23 +1348,10 @@ async function loadResultsFromSupabase({ throwOnError = false } = {}) {
                 return loadRows(candidateColumns, false);
             }
         };
-        let data;
-        try {
-            // Certaines bases conservent encore des résultats historiques dans
-            // candidate_id alors que les nouveaux résultats utilisent user_id.
-            // Lire les deux colonnes évite de perdre les anciens rattachements.
-            data = await loadRowsWithOptionalFeedbackMode(["user_id", "candidate_id"]);
-        } catch (bothColumnsError) {
-            try {
-                data = await loadRowsWithOptionalFeedbackMode(["user_id"]);
-            } catch (userIdError) {
-                try {
-                    data = await loadRowsWithOptionalFeedbackMode(["candidate_id"]);
-                } catch {
-                    throw bothColumnsError;
-                }
-            }
-        }
+        // Le schéma actif de quiz_results utilise user_id (candidate_id
+        // n'existe pas dans cette base). Ne pas demander une colonne absente :
+        // PostgREST renvoie sinon HTTP 400 à chaque chargement.
+        const data = await loadRowsWithOptionalFeedbackMode(["user_id"]);
         if (!Array.isArray(data)) return false;
         const cachedResults = new Map(getResults().map(result => [result.id, result]));
         const remoteResults = data

@@ -195,3 +195,16 @@ test("le lancement ANC crée un code éphémère au lieu de transmettre un jeton
         assert.equal(f.child.url.includes("refresh"), false);
     } finally { f.restore(); }
 });
+
+
+test("la lecture des résultats QCM utilise les colonnes réellement présentes et les métadonnées PWA sont à jour", async () => {
+    const [app, html] = await Promise.all([
+        readFile(new URL("../app.js", import.meta.url), "utf8"),
+        readFile(new URL("../index.html", import.meta.url), "utf8")
+    ]);
+    assert.ok(app.includes('loadRowsWithOptionalFeedbackMode(["user_id"])'));
+    assert.ok(!app.includes('loadRowsWithOptionalFeedbackMode(["user_id", "candidate_id"])'));
+    assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'));
+    assert.ok(html.includes('<meta name="apple-mobile-web-app-capable" content="yes">'));
+    assert.ok(html.includes("app.js?v=quiz-schema-mobile-meta-20261207-1"));
+});
