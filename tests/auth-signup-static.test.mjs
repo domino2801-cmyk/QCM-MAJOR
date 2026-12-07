@@ -55,6 +55,12 @@ test("register markup keeps required ids and HTML5 constraints", () => {
     assert.doesNotMatch(html, /Mail personnel du candidat|Top 3 campagne globale|>Mot de passe</);
 });
 
+test("OTP digit fields have unique ids and names", () => {
+    for (let digit = 1; digit <= 6; digit += 1) {
+        assert.ok(html.includes(`id="otp-digit-${digit}" name="otp_digit_${digit}" class="otp-digit"`));
+    }
+});
+
 test("signup flow stores selected specialties and switches to OTP", async () => {
     const registerMessageField = { innerText: "" };
     const form = { elements: [], noValidate: false };
