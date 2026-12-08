@@ -1166,7 +1166,7 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
         throw new Error("La question ou la réponse sélectionnée est invalide.");
     }
 
-    const correctIndex = await supabaseRestRequest("/rpc/grade_question_answer", {
+    const isCorrect = await supabaseRestRequest("/rpc/grade_question_answer", {
         method: "POST",
         accessToken,
         body: {
@@ -1174,13 +1174,11 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
             p_selected_index: selectedIndex
         }
     });
-    if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) {
-        throw new Error("Le serveur n’a pas renvoyé de correction valide.");
+    if (typeof isCorrect !== "boolean") {
+        throw new Error("Le serveur n’a pas renvoyé un résultat de correction valide.");
     }
-    return {
-        correctIndex,
-        isCorrect: selectedIndex !== null && selectedIndex === correctIndex
-    };
+    // Le serveur ne transmet plus l’index de la bonne réponse au navigateur.
+    return { correctIndex: null, isCorrect };
 }
 
 async function loadQuestionsFromSupabase(expectedAccessToken = null) {
@@ -6390,7 +6388,9 @@ function afficherSituation(quizRunId = typeof currentQuizRunId === "number" ? cu
                 questionTransitionLocked = false;
                 Array.from(optionsGrid.children).forEach(option => option.disabled = false);
                 skip.disabled = false;
-                if (answerStatus) answerStatus.innerText = "Correction serveur indisponible. Vérifiez votre connexion et réessayez.";
+                if (answerStatus) answerStatus.innerText = String(error?.message || "").includes("QUESTION_COOLDOWN")
+                    ? "Cette question a déjà été corrigée récemment. Réessayez dans 24 heures."
+                    : "Correction serveur indisponible. Vérifiez votre connexion et réessayez.";
                 return;
             }
             if (isQuizTimeExpired(activeQuizRunId)) return;
