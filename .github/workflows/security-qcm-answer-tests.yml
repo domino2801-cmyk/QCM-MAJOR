@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "app.js"
-      - "supabase/migrations/*secure_question_answer_feedback.sql"
+      - "supabase/migrations/*secure_question_answer_feedback*.sql"
       - "tests/server-side-question-grading.test.mjs"
       - ".github/workflows/security-qcm-answer-tests.yml"
 

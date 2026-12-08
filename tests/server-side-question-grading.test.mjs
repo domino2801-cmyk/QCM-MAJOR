@@ -14,7 +14,7 @@ const correctionMigration = readFileSync(
     "utf8"
 );
 const secureFeedbackMigration = readFileSync(
-    path.join(root, "supabase", "migrations", "20261208083000_secure_question_answer_feedback.sql"),
+    path.join(root, "supabase", "migrations", "20261208082416_secure_question_answer_feedback_20261208.sql"),
     "utf8"
 );
 const app = readFileSync(path.join(root, "app.js"), "utf8");
