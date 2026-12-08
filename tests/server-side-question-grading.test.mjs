@@ -13,6 +13,10 @@ const correctionMigration = readFileSync(
     path.join(root, "supabase", "migrations", "20261017193000_return_question_correction_index.sql"),
     "utf8"
 );
+const secureFeedbackMigration = readFileSync(
+    path.join(root, "supabase", "migrations", "20261208083000_secure_question_answer_feedback.sql"),
+    "utf8"
+);
 const app = readFileSync(path.join(root, "app.js"), "utf8");
 const questionBankDirectory = path.join(root, "modules", "questions-bank");
 
@@ -57,4 +61,27 @@ test("les corrigés ne sont plus inclus dans le JavaScript envoyé aux candidats
     assert.match(app, /\/question_bank\?select=id,theme_id,question,answer_1,answer_2,answer_3,answer_4,active/);
     assert.match(app, /\/rpc\/get_admin_question_bank/);
     assert.match(app, /\/rpc\/grade_question_answer/);
+});
+
+
+test("la correction candidat ne divulgue plus l’index de la bonne réponse", () => {
+    assert.match(secureFeedbackMigration, /returns boolean/i);
+    assert.match(secureFeedbackMigration, /return p_selected_index is not null and p_selected_index = v_correct_index/i);
+    assert.doesNotMatch(secureFeedbackMigration, /returns integer/i);
+    assert.doesNotMatch(secureFeedbackMigration, /return v_correct_index\s*;/i);
+    assert.match(secureFeedbackMigration, /revoke all on function public\.grade_question_answer\(text, integer\) from public, anon/i);
+    assert.match(secureFeedbackMigration, /grant execute on function public\.grade_question_answer\(text, integer\) to authenticated/i);
+    assert.match(app, /typeof isCorrect !== "boolean"/);
+    assert.match(app, /return \{ correctIndex: null, isCorrect \}/);
+});
+
+test("une question ne peut pas être sondée plusieurs fois par le même compte pendant 24 heures", () => {
+    assert.match(secureFeedbackMigration, /create table if not exists public\.question_answer_attempts/i);
+    assert.match(secureFeedbackMigration, /primary key \(user_id, question_id\)/i);
+    assert.match(secureFeedbackMigration, /alter table public\.question_answer_attempts enable row level security/i);
+    assert.match(secureFeedbackMigration, /revoke all on table public\.question_answer_attempts from public, anon, authenticated/i);
+    assert.match(secureFeedbackMigration, /on conflict \(user_id, question_id\) do update/i);
+    assert.match(secureFeedbackMigration, /attempted_at <= now\(\) - interval '24 hours'/i);
+    assert.match(secureFeedbackMigration, /QUESTION_COOLDOWN/);
+    assert.match(app, /QUESTION_COOLDOWN/);
 });
