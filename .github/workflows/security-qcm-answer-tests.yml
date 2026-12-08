@@ -1,0 +1,24 @@
+name: QCM answer-key security tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "supabase/migrations/*secure_question_answer_feedback.sql"
+      - "tests/server-side-question-grading.test.mjs"
+      - ".github/workflows/security-qcm-answer-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  security-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test answer-key protection and cooldown
+        run: node --test tests/server-side-question-grading.test.mjs
