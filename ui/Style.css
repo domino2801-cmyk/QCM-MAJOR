@@ -8466,3 +8466,41 @@ body {
 #register-view .password-status {
     display: none !important;
 }
+
+
+/* Indicateur de conformité placé à droite du champ d'inscription. */
+#register-view .register-password-field {
+    position: relative;
+    width: 100%;
+}
+#register-view .register-password-field input {
+    width: 100%;
+    padding-right: 52px;
+}
+#register-view .password-validity-indicator {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    display: grid;
+    width: 25px;
+    height: 25px;
+    place-items: center;
+    border: 1px solid rgba(190, 199, 151, 0.55);
+    border-radius: 50%;
+    color: #aeb8a6;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+#register-view .password-validity-indicator.is-valid {
+    color: #62d98a;
+    border-color: #42c979;
+    background: rgba(66, 201, 121, 0.16);
+}
+#register-view .password-validity-indicator.is-invalid {
+    color: #ff7770;
+    border-color: #eb695a;
+    background: rgba(160, 45, 35, 0.16);
+}
