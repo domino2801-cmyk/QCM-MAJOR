@@ -4920,6 +4920,48 @@ function isProfessionalEmail(email) {
     return /@([a-z0-9-]+\.)*intradef\.gouv\.fr$/i.test(String(email || "").trim());
 }
 
+function showExistingAccountActions(email) {
+    const messageNode = document.getElementById("register-message");
+    if (!messageNode) return;
+
+    messageNode.replaceChildren();
+    messageNode.classList.add("auth-existing-account-message");
+
+    const explanation = document.createElement("p");
+    explanation.textContent = "Un compte QCM-MAJOR existe déjà avec cette adresse e-mail. Il n’est pas nécessaire d’en créer un autre. Connectez-vous avec votre code de reconnaissance ou lancez sa récupération si vous l’avez oublié.";
+    messageNode.appendChild(explanation);
+
+    const actions = document.createElement("div");
+    actions.className = "auth-existing-account-actions";
+
+    const loginButton = document.createElement("button");
+    loginButton.type = "button";
+    loginButton.className = "btn btn-primary";
+    loginButton.textContent = "Accéder à la connexion";
+    loginButton.addEventListener("click", () => {
+        clearAuthMessages();
+        const loginEmail = document.getElementById("login-email");
+        if (loginEmail) loginEmail.value = email;
+        showAuthView("login");
+        loginEmail?.focus();
+    });
+
+    const recoveryButton = document.createElement("button");
+    recoveryButton.type = "button";
+    recoveryButton.className = "btn btn-secondary";
+    recoveryButton.textContent = "Récupérer mon code";
+    recoveryButton.addEventListener("click", () => {
+        clearAuthMessages();
+        const resetEmail = document.getElementById("reset-email");
+        if (resetEmail) resetEmail.value = email;
+        showAuthView("reset", { resetMode: "request" });
+        resetEmail?.focus();
+    });
+
+    actions.append(loginButton, recoveryButton);
+    messageNode.appendChild(actions);
+}
+
 async function handleRegisterSubmit(event) {
     event.preventDefault();
     if (!ensureSupabaseConfigured("register-message")) return;
@@ -5015,6 +5057,10 @@ async function handleRegisterSubmit(event) {
             body: JSON.stringify({ email, password, name, specialty, concours, voie, annee })
         });
         const result = await response.json().catch(() => ({}));
+        if (response.status === 409 || result.code === "EMAIL_ALREADY_EXISTS" || result.code === "email_exists") {
+            showExistingAccountActions(email);
+            return;
+        }
         if (!response.ok || result.success !== true) {
             throw new Error(result.error || "Impossible de préparer la création du compte.");
         }
