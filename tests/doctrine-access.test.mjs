@@ -217,7 +217,7 @@ test("l’inscription refuse un pseudo déjà utilisé avant toute génération 
     ]);
     assert.match(signup, /from\("profiles"\)\.select\("id"\)\.ilike\("pseudo"/);
     assert.match(signup, /from\("profiles"\)\.select\("id"\)\.ilike\("Pseudo"/);
-    assert.match(signup, /code: "PSEUDO_ALREADY_EXISTS"/);
+    assert.match(signup, /code: "PSEUDO_ALREADY_EXISTS"/);\n    assert.match(signup, /data: \{ name, pseudo: name, specialty, concours, voie, annee \}/);
     assert.ok(signup.indexOf("PSEUDO_ALREADY_EXISTS") < signup.indexOf("client.auth.admin.generateLink"));
     assert.match(app, /result\.code === "PSEUDO_ALREADY_EXISTS"/);
     assert.match(app, /pseudo: account\.name/);
