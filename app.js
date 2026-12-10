@@ -4932,11 +4932,11 @@ function showExistingAccountActions(email) {
     messageNode.appendChild(explanation);
 
     const actions = document.createElement("div");
-    actions.className = "auth-existing-account-actions";
+    actions.className = "auth-actions auth-existing-account-actions";
 
     const loginButton = document.createElement("button");
     loginButton.type = "button";
-    loginButton.className = "btn btn-primary";
+    loginButton.className = "btn-main";
     loginButton.textContent = "Accéder à la connexion";
     loginButton.addEventListener("click", () => {
         clearAuthMessages();
@@ -4948,7 +4948,7 @@ function showExistingAccountActions(email) {
 
     const recoveryButton = document.createElement("button");
     recoveryButton.type = "button";
-    recoveryButton.className = "btn btn-secondary";
+    recoveryButton.className = "auth-link";
     recoveryButton.textContent = "Récupérer mon code";
     recoveryButton.addEventListener("click", () => {
         clearAuthMessages();
