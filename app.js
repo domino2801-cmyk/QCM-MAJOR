@@ -1917,7 +1917,7 @@ function getRegisterValidationMessage(field) {
     }
 
     if (field.validity.tooShort && field.id === "register-password") {
-        return `Le code de reconnaissance doit contenir au moins ${field.minLength || 6} caractères.`;
+        return `Le code de reconnaissance doit contenir au moins ${field.minLength || 12} caractères.`;
     }
 
     if (field.validity.badInput) {
@@ -1946,7 +1946,7 @@ function initializeRegisterFormValidation() {
         const normalized = value.toLocaleLowerCase("fr");
         const commonWeakValues = new Set([
             "123456", "12345678", "123456789", "1234567890", "azerty", "azertyuiop",
-            "qwerty", "qwertyuiop", "password", "motdepasse", "admin", " bienvenue"
+            "qwerty", "qwertyuiop", "password", "motdepasse", "admin", "bienvenue"
         ]);
         const hasPredictableSequence = /(?:0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|wert|erty|azerty)/i.test(value)
             || /(.)\\1{3,}/i.test(value);
@@ -1957,7 +1957,7 @@ function initializeRegisterFormValidation() {
             number: /[0-9]/.test(value),
             special: /[^A-Za-z0-9\\s]/.test(value),
             spaces: !/\\s/.test(value),
-            weak: value.length === 0 || (!commonWeakValues.has(normalized) && !hasPredictableSequence)
+            weak: value.length > 0 && !commonWeakValues.has(normalized) && !hasPredictableSequence
         };
         passwordRuleItems.forEach(item => {
             const passed = Boolean(rules[item.dataset.passwordRule]);
