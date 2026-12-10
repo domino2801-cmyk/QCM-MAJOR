@@ -1959,12 +1959,26 @@ function initializeRegisterFormValidation() {
             spaces: !/\s/.test(value),
             weak: value.length > 0 && !commonWeakValues.has(normalized) && !hasPredictableSequence
         };
+        const failedRules = passwordRuleItems
+            .filter(item => !rules[item.dataset.passwordRule])
+            .map(item => item.querySelector("span:last-child")?.textContent?.trim() || item.dataset.passwordRule);
         passwordRuleItems.forEach(item => {
             const passed = Boolean(rules[item.dataset.passwordRule]);
             item.classList.toggle("is-valid", passed);
+            item.classList.toggle("is-invalid", value.length > 0 && !passed);
             const icon = item.querySelector(".password-rule-icon");
             if (icon) icon.textContent = passed ? "✓" : "○";
         });
+        const status = document.getElementById("register-password-status");
+        if (status) {
+            status.classList.toggle("is-valid", value.length > 0 && failedRules.length === 0);
+            status.classList.toggle("is-invalid", value.length > 0 && failedRules.length > 0);
+            status.textContent = !value
+                ? "Saisissez votre code : les critères non remplis seront indiqués ici."
+                : failedRules.length === 0
+                    ? "Code conforme : tous les critères sont respectés."
+                    : "Code non conforme — à corriger : " + failedRules.join(" ; ") + ".";
+        }
     };
     if (registerPassword) {
         registerPassword.addEventListener("input", updatePasswordRules);
