@@ -2062,9 +2062,9 @@ function initializeRegisterFormValidation() {
         }
         specialtyLabel.textContent = concours === "BM4" ? "Spécialité BM4" :
             concours === "ODS" ? "Domaine de spécialité ODS" : "Domaine de spécialité EMIA";
-        if (anneeField) anneeField.required = concours === "BM4";
+        if (anneeField) anneeField.required = true;
         if (anneeLabel) {
-            anneeLabel.textContent = concours === "BM4" ? "Année de session BM4" : "Année de session (facultative)";
+            anneeLabel.textContent = concours === "BM4" ? "Année de session BM4" : "Année de session";
         }
         specialtySelect.dispatchEvent(new Event("change", { bubbles: true }));
     };
@@ -2086,6 +2086,15 @@ function initializeRegisterFormValidation() {
     }
 
     const syncRegisterMessage = () => {
+        const fields = [...registerForm.elements].filter(field =>
+            field?.willValidate && !field.disabled && !field.hidden && !field.classList?.contains("hidden")
+        );
+        fields.forEach(field => {
+            if (field.validity.valid) {
+                field.classList.remove("register-field-invalid");
+                field.removeAttribute("aria-invalid");
+            }
+        });
         if (!getFirstInvalidRegisterField(registerForm)) {
             setAuthMessage("register-message", "");
         }
@@ -4992,12 +5001,29 @@ async function handleRegisterSubmit(event) {
     if (!ensureSupabaseConfigured("register-message")) return;
 
     const registerForm = event.currentTarget;
-    const invalidField = getFirstInvalidRegisterField(registerForm);
-    if (invalidField) {
-        setAuthMessage("register-message", getRegisterValidationMessage(invalidField));
-        invalidField.focus?.();
+    const registerFields = [...registerForm.elements].filter(field =>
+        field?.willValidate && !field.disabled && !field.hidden && !field.classList?.contains("hidden")
+    );
+    const invalidFields = registerFields.filter(field => !field.validity.valid);
+    registerFields.forEach(field => {
+        const invalid = invalidFields.includes(field);
+        field.classList.toggle("register-field-invalid", invalid);
+        if (invalid) field.setAttribute("aria-invalid", "true");
+        else field.removeAttribute("aria-invalid");
+    });
+    if (invalidFields.length) {
+        const missingLabels = invalidFields.map(field =>
+            field.labels?.[0]?.textContent?.trim() || field.getAttribute("aria-label") || field.name || "Champ obligatoire"
+        );
+        const uniqueLabels = [...new Set(missingLabels)];
+        setAuthMessage(
+            "register-message",
+            "Engagement non validé : complétez les champs signalés en rouge (" + uniqueLabels.join(" ; ") + "). Aucun code OTP n’a été envoyé."
+        );
+        invalidFields[0].focus?.();
         return;
     }
+    if (!ensureSupabaseConfigured("register-message")) return;
 
     const pseudoField = getRequiredFormElement(
         registerForm,
