@@ -4998,7 +4998,6 @@ function showExistingAccountActions(email) {
 
 async function handleRegisterSubmit(event) {
     event.preventDefault();
-    if (!ensureSupabaseConfigured("register-message")) return;
 
     const registerForm = event.currentTarget;
     const registerFields = [...registerForm.elements].filter(field =>
