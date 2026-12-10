@@ -1731,6 +1731,7 @@ async function upsertProfileForUser(user, profile = {}, accessToken = getStoredS
             id: user.id,
             email: account.email,
             name: account.name,
+            pseudo: account.name,
             annee: account.annee || null,
             concours: account.concours || "BM4",
             voie: account.voie || null
@@ -5107,6 +5108,16 @@ async function handleRegisterSubmit(event) {
             body: JSON.stringify({ email, password, name, specialty, concours, voie, annee })
         });
         const result = await response.json().catch(() => ({}));
+        if (result.code === "PSEUDO_ALREADY_EXISTS") {
+            pseudoField.classList.add("register-field-invalid");
+            pseudoField.setAttribute("aria-invalid", "true");
+            setAuthMessage(
+                "register-message",
+                "Ce pseudo est déjà utilisé. Choisissez un autre pseudo avant de valider l’engagement. Aucun code OTP n’a été envoyé."
+            );
+            pseudoField.focus?.();
+            return;
+        }
         if (response.status === 409 || result.code === "EMAIL_ALREADY_EXISTS" || result.code === "email_exists") {
             showExistingAccountActions(email);
             return;
