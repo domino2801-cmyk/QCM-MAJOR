@@ -1938,6 +1938,39 @@ function initializeRegisterFormValidation() {
     if (!registerForm) return;
     registerForm.noValidate = true;
 
+    const registerPassword = document.getElementById("register-password");
+    const passwordRuleItems = [...(document.querySelectorAll("#register-password-rules [data-password-rule]") || [])];
+    const updatePasswordRules = () => {
+        if (!registerPassword) return;
+        const value = registerPassword.value;
+        const normalized = value.toLocaleLowerCase("fr");
+        const commonWeakValues = new Set([
+            "123456", "12345678", "123456789", "1234567890", "azerty", "azertyuiop",
+            "qwerty", "qwertyuiop", "password", "motdepasse", "admin", " bienvenue"
+        ]);
+        const hasPredictableSequence = /(?:0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|wert|erty|azerty)/i.test(value)
+            || /(.)\\1{3,}/i.test(value);
+        const rules = {
+            length: value.length >= 12,
+            uppercase: /[A-Z]/.test(value),
+            lowercase: /[a-z]/.test(value),
+            number: /[0-9]/.test(value),
+            special: /[^A-Za-z0-9\\s]/.test(value),
+            spaces: !/\\s/.test(value),
+            weak: value.length === 0 || (!commonWeakValues.has(normalized) && !hasPredictableSequence)
+        };
+        passwordRuleItems.forEach(item => {
+            const passed = Boolean(rules[item.dataset.passwordRule]);
+            item.classList.toggle("is-valid", passed);
+            const icon = item.querySelector(".password-rule-icon");
+            if (icon) icon.textContent = passed ? "✓" : "○";
+        });
+    };
+    if (registerPassword) {
+        registerPassword.addEventListener("input", updatePasswordRules);
+        updatePasswordRules();
+    }
+
     const specialtySelect = document.getElementById("register-specialty");
     const specialtyOtherInput = document.getElementById("register-specialty-other");
     const concoursSelect = document.getElementById("register-concours");
