@@ -262,7 +262,7 @@ Deno.serve(async (req: Request) => {
       email,
       password,
       options: {
-        data: { name, specialty, concours, voie, annee }
+        data: { name, pseudo: name, specialty, concours, voie, annee }
       }
     });
 
