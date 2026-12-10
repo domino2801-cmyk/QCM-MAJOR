@@ -8433,3 +8433,29 @@ body {
     border-color: #42c979;
     background: rgba(66, 201, 121, 0.14);
 }
+
+
+/* Retour explicite sur la conformité du code de reconnaissance. */
+#register-view .password-status {
+    margin: -5px 0 16px;
+    padding: 10px 12px;
+    border: 1px solid rgba(190, 199, 151, 0.3);
+    border-radius: 8px;
+    color: #d3ddc1;
+    background: rgba(5, 12, 8, 0.42);
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+#register-view .password-status.is-valid {
+    color: #62d98a;
+    border-color: rgba(66, 201, 121, 0.55);
+    background: rgba(66, 201, 121, 0.09);
+}
+#register-view .password-status.is-invalid {
+    color: #ffb1a8;
+    border-color: rgba(235, 105, 90, 0.55);
+    background: rgba(160, 45, 35, 0.12);
+}
+#register-view .password-rules li.is-invalid {
+    color: #ffb1a8;
+}
