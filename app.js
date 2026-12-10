@@ -1989,6 +1989,18 @@ function initializeRegisterFormValidation() {
                     : "Code non conforme — à corriger : " + failedRules.join(" ; ") + ".";
         }
     };
+    const passwordToggle = document.getElementById("register-password-toggle");
+    if (registerPassword && passwordToggle) {
+        passwordToggle.addEventListener("click", () => {
+            const shouldShow = registerPassword.type === "password";
+            registerPassword.type = shouldShow ? "text" : "password";
+            passwordToggle.textContent = shouldShow ? "◎" : "◉";
+            passwordToggle.setAttribute("aria-label", shouldShow ? "Masquer le code de reconnaissance" : "Afficher le code de reconnaissance");
+            passwordToggle.setAttribute("aria-pressed", String(shouldShow));
+            passwordToggle.title = shouldShow ? "Masquer le code" : "Afficher le code";
+            registerPassword.focus();
+        });
+    }
     if (registerPassword) {
         registerPassword.addEventListener("input", updatePasswordRules);
         updatePasswordRules();
