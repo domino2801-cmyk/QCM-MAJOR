@@ -4946,8 +4946,19 @@ async function handleRegisterSubmit(event) {
         emailField.focus?.();
         return;
     }
-    if (password.length < 6) {
-        setAuthMessage("register-message", "Le code de reconnaissance doit contenir au moins 6 caractères.");
+    const passwordIsWeak =
+        password.length < 12 ||
+        password.length > 128 ||
+        !/[A-Z]/.test(password) ||
+        !/[a-z]/.test(password) ||
+        !/[0-9]/.test(password) ||
+        !/[^A-Za-z0-9\\s]/.test(password) ||
+        /\\s/.test(password) ||
+        /(.)\\1{3,}/i.test(password) ||
+        /(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|wert|erty|azerty)/i.test(password) ||
+        new Set(["123456789012", "1234567890", "azertyuiop12", "qwertyuiop12", "password123!", "motdepasse1!", "bienvenue123!", "admin123456!"]).has(password.toLowerCase());
+    if (passwordIsWeak) {
+        setAuthMessage("register-message", "Le code doit respecter les 7 critères affichés : 12 caractères minimum, majuscule, minuscule, chiffre, caractère spécial, aucun espace et absence de suite prévisible.");
         passwordField.focus?.();
         return;
     }
@@ -4981,22 +4992,22 @@ async function handleRegisterSubmit(event) {
 
     try {
         setAuthMessage("register-message", "");
-        const { data } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-                data: { name, specialty, concours, voie, annee }
-            }
+        const response = await fetch(`${supabaseUrl}/functions/v1/qcm-major-signup`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": supabaseAnonKey
+            },
+            body: JSON.stringify({ email, password, name, specialty, concours, voie, annee })
         });
-
-        setPendingSignup({ name, email, specialty, concours, voie, annee });
-        if (data?.user && data?.session?.access_token) {
-            await upsertProfileForUser(
-                data.user,
-                { name, email, specialty, concours, voie, annee },
-                data.session.access_token
-            );
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success !== true) {
+            throw new Error(result.error || "Impossible de préparer la création du compte.");
         }
+
+        // Les métadonnées sont conservées en session pour compléter le profil
+        // après validation OTP, lorsque Supabase fournit une session authentifiée.
+        setPendingSignup({ name, email, specialty, concours, voie, annee });
         clearAuthMessages();
         clearOtpInputs();
         showAuthView("otp", { email });
