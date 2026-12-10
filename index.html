@@ -112,7 +112,16 @@
                         <label for="register-email">Canal d'infiltration du combattant</label>
                         <input id="register-email" name="email" type="email" autocomplete="email" placeholder="candidat@opérateur.fr" required>
                         <label for="register-password">Code de reconnaissance</label>
-                        <input id="register-password" name="password" type="password" minlength="6" autocomplete="new-password" placeholder="............" title="Le code de reconnaissance doit contenir au moins 6 caractères." required>
+                        <input id="register-password" name="password" type="password" minlength="12" autocomplete="new-password" placeholder="12 caractères minimum" title="Le code de reconnaissance doit respecter les critères affichés ci-dessous." aria-describedby="register-password-rules" required>
+                        <ul id="register-password-rules" class="password-rules" aria-label="Critères du code de reconnaissance" aria-live="polite">
+                            <li data-password-rule="length"><span class="password-rule-icon" aria-hidden="true">○</span><span>12 caractères minimum</span></li>
+                            <li data-password-rule="uppercase"><span class="password-rule-icon" aria-hidden="true">○</span><span>Une lettre majuscule (A–Z)</span></li>
+                            <li data-password-rule="lowercase"><span class="password-rule-icon" aria-hidden="true">○</span><span>Une lettre minuscule (a–z)</span></li>
+                            <li data-password-rule="number"><span class="password-rule-icon" aria-hidden="true">○</span><span>Un chiffre (0–9)</span></li>
+                            <li data-password-rule="special"><span class="password-rule-icon" aria-hidden="true">○</span><span>Un caractère spécial</span></li>
+                            <li data-password-rule="spaces"><span class="password-rule-icon" aria-hidden="true">○</span><span>Aucun espace</span></li>
+                            <li data-password-rule="weak"><span class="password-rule-icon" aria-hidden="true">○</span><span>Code non prévisible (ex. 123456, azerty)</span></li>
+                        </ul>
                         <label for="register-concours">Concours préparé</label>
                         <select id="register-concours" name="concours" required>
                             <option value="BM4" selected>BM4 — Brevet militaire de 4e niveau</option>
