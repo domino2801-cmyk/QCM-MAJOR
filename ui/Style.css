@@ -8475,12 +8475,12 @@ body {
 }
 #register-view .register-password-field input {
     width: 100%;
-    padding-right: 52px;
+    padding-right: 88px;
 }
 #register-view .password-validity-indicator {
     position: absolute;
     top: 50%;
-    right: 14px;
+    right: 52px;
     display: grid;
     width: 25px;
     height: 25px;
@@ -8503,4 +8503,32 @@ body {
     color: #ff7770;
     border-color: #eb695a;
     background: rgba(160, 45, 35, 0.16);
+}
+
+
+/* Bouton œil pour afficher ou masquer le code saisi. */
+#register-view .password-visibility-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #d7ddce;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+#register-view .password-visibility-toggle:hover,
+#register-view .password-visibility-toggle:focus-visible {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    outline: 2px solid rgba(190, 199, 151, 0.65);
+    outline-offset: 1px;
 }
