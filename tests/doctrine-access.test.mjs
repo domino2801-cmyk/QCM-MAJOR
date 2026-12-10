@@ -206,5 +206,19 @@ test("la lecture des résultats QCM utilise les colonnes réellement présentes 
     assert.ok(!app.includes('loadRowsWithOptionalFeedbackMode(["user_id", "candidate_id"])'));
     assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'));
     assert.ok(html.includes('<meta name="apple-mobile-web-app-capable" content="yes">'));
-    assert.ok(html.includes("app.js?v=signup-required-fields-20261210-1"));
+    assert.ok(html.includes("app.js?v=signup-pseudo-unique-20261210-1"));
+});
+
+
+test("l’inscription refuse un pseudo déjà utilisé avant toute génération OTP", async () => {
+    const [app, signup] = await Promise.all([
+        readFile(new URL("../app.js", import.meta.url), "utf8"),
+        readFile(new URL("../supabase/functions/qcm-major-signup/index.ts", import.meta.url), "utf8")
+    ]);
+    assert.match(signup, /from\("profiles"\)\.select\("id"\)\.ilike\("pseudo"/);
+    assert.match(signup, /from\("profiles"\)\.select\("id"\)\.ilike\("Pseudo"/);
+    assert.match(signup, /code: "PSEUDO_ALREADY_EXISTS"/);
+    assert.ok(signup.indexOf("PSEUDO_ALREADY_EXISTS") < signup.indexOf("client.auth.admin.generateLink"));
+    assert.match(app, /result\.code === "PSEUDO_ALREADY_EXISTS"/);
+    assert.match(app, /pseudo: account\.name/);
 });
