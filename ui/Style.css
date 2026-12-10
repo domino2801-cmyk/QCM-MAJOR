@@ -8391,3 +8391,45 @@ body {
         gap: 8px;
     }
 }
+
+
+/* Code de reconnaissance — critères de conformité en temps réel */
+#register-view .password-rules {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    margin: 8px 0 14px;
+    padding: 12px 14px;
+    list-style: none;
+    border: 1px solid rgba(190, 199, 151, 0.28);
+    border-radius: 10px;
+    background: rgba(5, 12, 8, 0.58);
+}
+#register-view .password-rules li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #b8c0b3;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    transition: color 140ms ease;
+}
+#register-view .password-rule-icon {
+    display: inline-flex;
+    flex: 0 0 18px;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+#register-view .password-rules li.is-valid {
+    color: #62d98a;
+}
+#register-view .password-rules li.is-valid .password-rule-icon {
+    border-color: #42c979;
+    background: rgba(66, 201, 121, 0.14);
+}
