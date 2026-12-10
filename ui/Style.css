@@ -8520,7 +8520,6 @@ body {
     border-radius: 6px;
     background: transparent;
     color: #d7ddce;
-    font-size: 1.15rem;
     line-height: 1;
     cursor: pointer;
     transform: translateY(-50%);
@@ -8531,4 +8530,10 @@ body {
     background: rgba(255, 255, 255, 0.1);
     outline: 2px solid rgba(190, 199, 151, 0.65);
     outline-offset: 1px;
+}
+
+#register-view .password-visibility-toggle svg {
+    display: block;
+    width: 20px;
+    height: 20px;
 }
