@@ -188,8 +188,8 @@ Deno.serve(async (req: Request) => {
     stage = "verification_pseudo";
 
     // Vérification exacte, insensible à la casse, sur les deux colonnes historiques.
-    const pseudoPattern = '"' + name.replace(/[\\%_"]/g, "\\    const ip = (req.headers.get("x-forwarded-for") ?? "unknown")
-      .split(",")[0].trim();") + '"';
+    const escapedPseudo = name.replace(/[\\%_"]/g, character => "\\" + character);
+    const pseudoPattern = '"' + escapedPseudo + '"';
     const [currentPseudo, legacyPseudo] = await Promise.all([
       client.from("profiles").select("id").ilike("pseudo", pseudoPattern).limit(1),
       client.from("profiles").select("id").ilike("Pseudo", pseudoPattern).limit(1)
