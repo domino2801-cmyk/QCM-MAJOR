@@ -1949,14 +1949,14 @@ function initializeRegisterFormValidation() {
             "qwerty", "qwertyuiop", "password", "motdepasse", "admin", "bienvenue"
         ]);
         const hasPredictableSequence = /(?:0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|wert|erty|azerty)/i.test(value)
-            || /(.)\\1{3,}/i.test(value);
+            || /(.)\1{3,}/i.test(value);
         const rules = {
             length: value.length >= 12,
             uppercase: /[A-Z]/.test(value),
             lowercase: /[a-z]/.test(value),
             number: /[0-9]/.test(value),
-            special: /[^A-Za-z0-9\\s]/.test(value),
-            spaces: !/\\s/.test(value),
+            special: /[^A-Za-z0-9\s]/.test(value),
+            spaces: !/\s/.test(value),
             weak: value.length > 0 && !commonWeakValues.has(normalized) && !hasPredictableSequence
         };
         passwordRuleItems.forEach(item => {
@@ -4952,9 +4952,9 @@ async function handleRegisterSubmit(event) {
         !/[A-Z]/.test(password) ||
         !/[a-z]/.test(password) ||
         !/[0-9]/.test(password) ||
-        !/[^A-Za-z0-9\\s]/.test(password) ||
-        /\\s/.test(password) ||
-        /(.)\\1{3,}/i.test(password) ||
+        !/[^A-Za-z0-9\s]/.test(password) ||
+        /\s/.test(password) ||
+        /(.)\1{3,}/i.test(password) ||
         /(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|wert|erty|azerty)/i.test(password) ||
         new Set(["123456789012", "1234567890", "azertyuiop12", "qwertyuiop12", "password123!", "motdepasse1!", "bienvenue123!", "admin123456!"]).has(password.toLowerCase());
     if (passwordIsWeak) {
