@@ -185,36 +185,6 @@ Deno.serve(async (req: Request) => {
       }
     });
 
-    stage = "verification_pseudo";
-
-    // Vérification exacte, insensible à la casse, sur les deux colonnes historiques.
-    const escapedPseudo = name.replace(/[\\%_"]/g, character => "\\" + character);
-    const pseudoPattern = '"' + escapedPseudo + '"';
-    const [currentPseudo, legacyPseudo] = await Promise.all([
-      client.from("profiles").select("id").ilike("pseudo", pseudoPattern).limit(1),
-      client.from("profiles").select("id").ilike("Pseudo", pseudoPattern).limit(1)
-    ]);
-
-    if (currentPseudo.error || legacyPseudo.error) {
-      console.error("QCM signup pseudo lookup failed", {
-        currentCode: currentPseudo.error?.code ?? null,
-        legacyCode: legacyPseudo.error?.code ?? null
-      });
-      return response({
-        error: "La vérification du pseudo est momentanément indisponible. Réessayez.",
-        code: "PSEUDO_CHECK_UNAVAILABLE",
-        stage
-      }, 503, origin);
-    }
-
-    if ((currentPseudo.data?.length ?? 0) > 0 || (legacyPseudo.data?.length ?? 0) > 0) {
-      return response({
-        error: "Ce pseudo est déjà utilisé. Choisissez un autre pseudo.",
-        code: "PSEUDO_ALREADY_EXISTS",
-        stage
-      }, 409, origin);
-    }
-
     const ip = (req.headers.get("x-forwarded-for") ?? "unknown")
       .split(",")[0].trim();
 
@@ -253,6 +223,36 @@ Deno.serve(async (req: Request) => {
       return response({
         error: "Trop de tentatives. Réessayez dans 15 minutes."
       }, 429, origin);
+    }
+
+    stage = "verification_pseudo";
+
+    // Vérification exacte, insensible à la casse, sur les deux colonnes historiques.
+    const escapedPseudo = name.replace(/[\\%_"]/g, character => "\\" + character);
+    const pseudoPattern = '"' + escapedPseudo + '"';
+    const [currentPseudo, legacyPseudo] = await Promise.all([
+      client.from("profiles").select("id").ilike("pseudo", pseudoPattern).limit(1),
+      client.from("profiles").select("id").ilike("Pseudo", pseudoPattern).limit(1)
+    ]);
+
+    if (currentPseudo.error || legacyPseudo.error) {
+      console.error("QCM signup pseudo lookup failed", {
+        currentCode: currentPseudo.error?.code ?? null,
+        legacyCode: legacyPseudo.error?.code ?? null
+      });
+      return response({
+        error: "La vérification du pseudo est momentanément indisponible. Réessayez.",
+        code: "PSEUDO_CHECK_UNAVAILABLE",
+        stage
+      }, 503, origin);
+    }
+
+    if ((currentPseudo.data?.length ?? 0) > 0 || (legacyPseudo.data?.length ?? 0) > 0) {
+      return response({
+        error: "Ce pseudo est déjà utilisé. Choisissez un autre pseudo.",
+        code: "PSEUDO_ALREADY_EXISTS",
+        stage
+      }, 409, origin);
     }
 
     stage = "generation_otp";
