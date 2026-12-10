@@ -112,7 +112,10 @@
                         <label for="register-email">Canal d'infiltration du combattant</label>
                         <input id="register-email" name="email" type="email" autocomplete="email" placeholder="candidat@opérateur.fr" required>
                         <label for="register-password">Code de reconnaissance</label>
-                        <input id="register-password" name="password" type="password" minlength="12" autocomplete="new-password" placeholder="12 caractères minimum" title="Le code de reconnaissance doit respecter les critères affichés ci-dessous." aria-describedby="register-password-rules" required>
+                        <div class="register-password-field">
+                            <input id="register-password" name="password" type="password" minlength="12" autocomplete="new-password" placeholder="12 caractères minimum" title="Le code de reconnaissance doit respecter les critères de sécurité." aria-describedby="register-password-indicator" required>
+                            <span id="register-password-indicator" class="password-validity-indicator" role="status" aria-label="Code non vérifié" title="Saisissez votre code">○</span>
+                        </div>
                         <ul id="register-password-rules" class="password-rules" aria-label="Critères du code de reconnaissance" aria-live="polite">
                             <li data-password-rule="length"><span class="password-rule-icon" aria-hidden="true">○</span><span>12 caractères minimum</span></li>
                             <li data-password-rule="uppercase"><span class="password-rule-icon" aria-hidden="true">○</span><span>Une lettre majuscule (A–Z)</span></li>
