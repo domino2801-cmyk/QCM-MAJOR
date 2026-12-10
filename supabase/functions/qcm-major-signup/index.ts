@@ -69,6 +69,19 @@ Deno.serve(async (req: Request) => {
     if (concours !== "BM4" && !voie) return response({ error: "La voie du concours est obligatoire." }, 400, origin);
 
     const client = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    // Vérification insensible à la casse sur les deux colonnes historiques du pseudo.
+    const pseudoPattern = "\"" + name.replace(/[\\%_]/g, "\\    const client = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });").replace(/"/g, '\\"') + "\"";
+    const [currentPseudo, legacyPseudo] = await Promise.all([
+      client.from("profiles").select("id").ilike("pseudo", pseudoPattern).limit(1),
+      client.from("profiles").select("id").ilike("Pseudo", pseudoPattern).limit(1)
+    ]);
+    if (currentPseudo.error || legacyPseudo.error) {
+      console.error("Pseudo availability check failed", currentPseudo.error ?? legacyPseudo.error);
+      return response({ code: "PSEUDO_CHECK_UNAVAILABLE", error: "La vérification du pseudo est momentanément indisponible. Réessayez sans valider l’engagement." }, 503, origin);
+    }
+    if ((currentPseudo.data?.length ?? 0) > 0 || (legacyPseudo.data?.length ?? 0) > 0) {
+      return response({ code: "PSEUDO_ALREADY_EXISTS", error: "Ce pseudo est déjà utilisé. Choisissez un autre pseudo." }, 409, origin);
+    }
     const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
     const [emailLimit, ipLimit] = await Promise.all([
       client.rpc("qcm_major_consume_signup_limit", { p_key_hash: await sha256("email:" + email), p_limit: 3, p_window_seconds: 900 }),
