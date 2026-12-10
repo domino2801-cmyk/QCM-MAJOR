@@ -1969,6 +1969,15 @@ function initializeRegisterFormValidation() {
             const icon = item.querySelector(".password-rule-icon");
             if (icon) icon.textContent = passed ? "✓" : "○";
         });
+        const indicator = document.getElementById("register-password-indicator");
+        const passwordIsValid = value.length > 0 && failedRules.length === 0;
+        if (indicator) {
+            indicator.classList.toggle("is-valid", passwordIsValid);
+            indicator.classList.toggle("is-invalid", value.length > 0 && !passwordIsValid);
+            indicator.textContent = !value ? "○" : passwordIsValid ? "✓" : "✕";
+            indicator.setAttribute("aria-label", !value ? "Code non vérifié" : passwordIsValid ? "Code conforme" : "Code non conforme");
+            indicator.title = !value ? "Saisissez votre code" : passwordIsValid ? "Code conforme" : "Code non conforme";
+        }
         const status = document.getElementById("register-password-status");
         if (status) {
             status.classList.toggle("is-valid", value.length > 0 && failedRules.length === 0);
