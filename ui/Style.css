@@ -8459,3 +8459,10 @@ body {
 #register-view .password-rules li.is-invalid {
     color: #ffb1a8;
 }
+
+
+/* Masquer l'aide visuelle des critères : les contrôles de sécurité restent actifs. */
+#register-view .password-rules,
+#register-view .password-status {
+    display: none !important;
+}
