@@ -8537,3 +8537,18 @@ body {
     width: 20px;
     height: 20px;
 }
+
+
+/* Signalement visuel des champs obligatoires manquants à l'inscription. */
+#register-view .auth-form .register-field-invalid {
+    border: 1px solid #ef625b !important;
+    box-shadow: 0 0 0 2px rgba(239, 98, 91, 0.18) !important;
+}
+#register-view .auth-form .register-field-invalid:focus {
+    outline: 2px solid rgba(239, 98, 91, 0.55);
+    outline-offset: 1px;
+}
+#register-view #register-message {
+    color: #ff8179;
+    font-weight: 700;
+}
