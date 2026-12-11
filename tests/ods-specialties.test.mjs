@@ -11,8 +11,8 @@ test("les domaines ODS COA et CTA sont distincts et pilotés par la voie", async
     ];
     const cta = ["EPS", "GRH", "PBF", "RGE", "RHL", "SIC", "TOI", "COM"];
 
-    for (const code of coa) assert.match(source, new RegExp('\\["' + code.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&") + '"'));
-    for (const code of cta) assert.match(source, new RegExp('\\["' + code + '"'));
+    for (const code of coa) assert.ok(source.includes(`["${code}", "${code}"`), `code COA absent : ${code}`);
+    for (const code of cta) assert.ok(source.includes(`["${code}", "${code}"`), `code CTA absent : ${code}`);
 
     assert.match(source, /specialtyOptions\.ODS\[voieSelect\.value\]/);
     assert.match(source, /voieSelect\.addEventListener\("change", updateContestFields\)/);
