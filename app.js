@@ -3113,29 +3113,38 @@ function renderAdminAccounts() {
             return secondTimestamp - firstTimestamp;
         });
     const ogAccounts = filteredAccounts.filter(([, account]) => account.specialty === "OG");
-    const otherAccounts = filteredAccounts.filter(([, account]) => account.specialty !== "OG");
-    const visibleOtherAccounts = getAdminListPage("accounts", otherAccounts, search);
+    const nonOgAccounts = filteredAccounts.filter(([, account]) => account.specialty !== "OG");
+    const odsAccounts = nonOgAccounts.filter(([, account]) => String(account.concours || "BM4").trim().toUpperCase() === "ODS");
+    const emiaAccounts = nonOgAccounts.filter(([, account]) => String(account.concours || "BM4").trim().toUpperCase() === "EMIA");
+    const bm4Accounts = nonOgAccounts.filter(([, account]) => !["ODS", "EMIA"].includes(String(account.concours || "BM4").trim().toUpperCase()));
+    const visibleBm4Accounts = getAdminListPage("accounts", bm4Accounts, search);
     const accountsCount = document.getElementById("admin-accounts-count");
     if (accountsCount) {
-        const visibleCount = ogAccounts.length + visibleOtherAccounts.length;
+        const visibleCount = ogAccounts.length + odsAccounts.length + emiaAccounts.length + visibleBm4Accounts.length;
         accountsCount.innerText = filteredAccounts.length
             ? `${visibleCount} / ${filteredAccounts.length} compte(s)`
             : "";
     }
 
-    let ogAccountCards = null;
-    if (ogAccounts.length) {
+    const createAccountGroup = (label, entries, className) => {
+        if (!entries.length) return null;
         const accordion = document.createElement("details");
-        accordion.className = "admin-og-accounts-accordion";
+        accordion.className = className;
         const summary = document.createElement("summary");
-        summary.innerText = `Comptes OG (${ogAccounts.length})`;
-        ogAccountCards = document.createElement("div");
-        ogAccountCards.className = "admin-accounts-cards-wrapper admin-og-accounts-list";
-        accordion.append(summary, ogAccountCards);
+        summary.innerText = `${label} (${entries.length})`;
+        const cards = document.createElement("div");
+        cards.className = "admin-accounts-cards-wrapper";
+        accordion.append(summary, cards);
         list.appendChild(accordion);
-    }
+        return cards;
+    };
 
-    [...ogAccounts, ...visibleOtherAccounts].forEach(([email, account]) => {
+    const ogAccountCards = createAccountGroup("Comptes OG", ogAccounts, "admin-og-accounts-accordion");
+    const bm4AccountCards = createAccountGroup("Candidats BM4", visibleBm4Accounts, "admin-cohort-accordion admin-bm4-accounts");
+    const odsAccountCards = createAccountGroup("Candidats ODS", odsAccounts, "admin-cohort-accordion admin-ods-accounts");
+    const emiaAccountCards = createAccountGroup("Candidats EMIA", emiaAccounts, "admin-cohort-accordion admin-emia-accounts");
+
+    [...ogAccounts, ...visibleBm4Accounts, ...odsAccounts, ...emiaAccounts].forEach(([email, account]) => {
         const statusKnown = adminBlockedAccountsLoaded && Boolean(account.id);
         const card = document.createElement("div");
         card.className = "admin-account-card";
@@ -3301,7 +3310,12 @@ function renderAdminAccounts() {
         bottomLine.append(actionsAccordion, statusBadge);
         
         card.append(topLine, emailSpan, bottomLine);
-        (account.specialty === "OG" && ogAccountCards ? ogAccountCards : list).appendChild(card);
+        const concours = String(account.concours || "BM4").trim().toUpperCase();
+        const target = account.specialty === "OG" ? ogAccountCards
+            : concours === "ODS" ? odsAccountCards
+            : concours === "EMIA" ? emiaAccountCards
+            : bm4AccountCards;
+        (target || list).appendChild(card);
     });
 
     if (accountCount) {
