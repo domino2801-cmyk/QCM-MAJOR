@@ -2024,11 +2024,19 @@ function initializeRegisterFormValidation() {
         : [];
     const specialtyOptions = {
         BM4: bm4SpecialtyOptions,
-        ODS: [
-            ["GEN", "GEN - Génie"], ["GRH", "GRH - Gestion des ressources humaines"],
-            ["INF", "INF - Infanterie"], ["TOI", "TOI - Transmissions et systèmes d’information"],
-            ["BLD", "BLD - Combat des blindés"], ["OTHER", "Autre (à préciser)"]
-        ],
+        ODS: {
+            COA: [
+                ["COMBO", "COMBO"], ["AER", "AER"], ["ART", "ART"], ["BLD", "BLD"],
+                ["BLD LEG", "BLD LEG"], ["GEN", "GEN"], ["GEN LEG", "GEN LEG"],
+                ["INF", "INF"], ["INF LEG", "INF LEG"], ["RGE", "RGE"],
+                ["MAI", "MAI"], ["MMA", "MMA"], ["MVT", "MVT"], ["NBC", "NBC"],
+                ["SEC", "SEC"], ["SIC", "SIC"]
+            ],
+            CTA: [
+                ["EPS", "EPS"], ["GRH", "GRH"], ["PBF", "PBF"], ["RGE", "RGE"],
+                ["RHL", "RHL"], ["SIC", "SIC"], ["TOI", "TOI"], ["COM", "COM"]
+            ]
+        },
         EMIA: [
             ["GEN", "GEN - Génie"], ["GRH", "GRH - Gestion des ressources humaines"],
             ["INF", "INF - Infanterie"], ["TOI", "TOI - Transmissions et systèmes d’information"],
@@ -2055,7 +2063,10 @@ function initializeRegisterFormValidation() {
 
         const previousSpecialty = specialtySelect.value;
         specialtySelect.replaceChildren(new Option("Sélectionner une spécialité", ""));
-        (specialtyOptions[concours] || specialtyOptions.BM4).forEach(([value, label]) => {
+        const contestSpecialties = concours === "ODS"
+            ? (specialtyOptions.ODS[voieSelect.value] || [])
+            : (specialtyOptions[concours] || specialtyOptions.BM4);
+        contestSpecialties.forEach(([value, label]) => {
             specialtySelect.add(new Option(label, value));
         });
         if ([...specialtySelect.options].some(option => option.value === previousSpecialty)) {
@@ -2071,6 +2082,7 @@ function initializeRegisterFormValidation() {
     };
     if (concoursSelect && voieSelect) {
         concoursSelect.addEventListener("change", updateContestFields);
+        voieSelect.addEventListener("change", updateContestFields);
         updateContestFields();
     }
     if (specialtySelect && specialtyOtherInput) {
