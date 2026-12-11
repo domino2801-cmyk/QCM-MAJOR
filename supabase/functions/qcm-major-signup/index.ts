@@ -193,17 +193,31 @@ Deno.serve(async (req: Request) => {
     const emailHash = await sha256("email:" + email);
     const ipHash = await sha256("ip:" + ip);
 
+    // PostgREST peut renvoyer ponctuellement PGRST303 (validation JWT)
+    // sur un nœud désynchronisé. On ne contourne jamais le contrôle :
+    // on rejoue uniquement cet échec d'authentification transitoire.
+    const consumeSignupLimit = async (keyHash: string, limit: number) => {
+      let result;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        result = await client.rpc("qcm_major_consume_signup_limit", {
+          p_key_hash: keyHash,
+          p_limit: limit,
+          p_window_seconds: 900
+        });
+        if (!result.error || result.error.code !== "PGRST303" || attempt === 2) {
+          return result;
+        }
+        console.warn("QCM signup transient PostgREST JWT validation failure; retrying", {
+          attempt: attempt + 1
+        });
+        await new Promise(resolve => setTimeout(resolve, 150 * (attempt + 1)));
+      }
+      return result!;
+    };
+
     const [emailLimit, ipLimit] = await Promise.all([
-      client.rpc("qcm_major_consume_signup_limit", {
-        p_key_hash: emailHash,
-        p_limit: 3,
-        p_window_seconds: 900
-      }),
-      client.rpc("qcm_major_consume_signup_limit", {
-        p_key_hash: ipHash,
-        p_limit: 12,
-        p_window_seconds: 900
-      })
+      consumeSignupLimit(emailHash, 3),
+      consumeSignupLimit(ipHash, 12)
     ]);
 
     if (emailLimit.error || ipLimit.error) {
