@@ -60,7 +60,8 @@ export function buildCandidateSummaries({ results = [], accounts = [] } = {}) {
             id,
             email,
             name: String(account.name || "").trim(),
-            specialty: String(account.specialty || "").trim()
+            specialty: String(account.specialty || "").trim(),
+            concours: String(account.concours || "BM4").trim().toUpperCase()
         });
     });
 
