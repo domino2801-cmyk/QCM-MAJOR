@@ -355,6 +355,30 @@
                     <div id="admin-dashboard-cards" class="admin-dashboard-status-groups"></div>
                     <p id="admin-dashboard-message" class="terminal-note" role="status" aria-live="polite"></p>
                 </section>
+                <section id="admin-ods-candidates-section" class="admin-dashboard" aria-labelledby="admin-ods-title">
+                    <h3 id="admin-ods-title">Candidats ODS</h3>
+                    <p class="terminal-note">Parcours ODS — en cours de réalisation. Accès ODS maintenu.</p>
+                    <div class="admin-dashboard-controls">
+                        <label for="admin-ods-specialty" class="admin-filter-label">Spé</label>
+                        <select id="admin-ods-specialty" class="admin-filter-select" aria-label="Filtrer les candidats ODS par spécialité">
+                            <option value="">Toutes les spécialités ODS</option>
+                        </select>
+                    </div>
+                    <div id="admin-ods-cards" class="admin-dashboard-status-groups"></div>
+                    <p id="admin-ods-message" class="terminal-note" role="status" aria-live="polite"></p>
+                </section>
+                <section id="admin-emia-candidates-section" class="admin-dashboard" aria-labelledby="admin-emia-title">
+                    <h3 id="admin-emia-title">Candidats EMIA</h3>
+                    <p class="terminal-note">Parcours EMIA — en attente de réalisation. Accès candidat inaccessible.</p>
+                    <div class="admin-dashboard-controls">
+                        <label for="admin-emia-specialty" class="admin-filter-label">Spé</label>
+                        <select id="admin-emia-specialty" class="admin-filter-select" aria-label="Filtrer les candidats EMIA par spécialité">
+                            <option value="">Toutes les spécialités EMIA</option>
+                        </select>
+                    </div>
+                    <div id="admin-emia-cards" class="admin-dashboard-status-groups"></div>
+                    <p id="admin-emia-message" class="terminal-note" role="status" aria-live="polite"></p>
+                </section>
                 <section class="admin-candidate-directory hidden" aria-labelledby="admin-candidate-directory-title">
                     <h3 id="admin-candidate-directory-title">Notes QCM-MAJOR par candidat</h3>
                     <label for="admin-results-search">Rechercher une adresse e-mail</label>
