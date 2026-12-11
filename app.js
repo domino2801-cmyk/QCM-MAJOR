@@ -2026,7 +2026,7 @@ function initializeRegisterFormValidation() {
         BM4: bm4SpecialtyOptions,
         ODS: {
             COA: [
-                ["COMBO", "COMBO"], ["AER", "AER"], ["ART", "ART"], ["BLD", "BLD"],
+                ["AER", "AER"], ["ART", "ART"], ["BLD", "BLD"],
                 ["BLD LEG", "BLD LEG"], ["GEN", "GEN"], ["GEN LEG", "GEN LEG"],
                 ["INF", "INF"], ["INF LEG", "INF LEG"], ["RGE", "RGE"],
                 ["MAI", "MAI"], ["MMA", "MMA"], ["MVT", "MVT"], ["NBC", "NBC"],
