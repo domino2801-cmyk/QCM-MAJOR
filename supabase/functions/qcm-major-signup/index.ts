@@ -286,14 +286,26 @@ Deno.serve(async (req: Request) => {
         status: error.status ?? null
       });
 
-      const status = /already|registered|exists/i.test(error.message)
-        ? 409
-        : 400;
+      const errorCode = String(error.code ?? "").toLowerCase();
+      const errorMessage = String(error.message ?? "").toLowerCase();
+      const isWeakPassword = errorCode === "weak_password" ||
+        errorMessage.includes("weak password") ||
+        errorMessage.includes("password is too weak");
+      const isExistingAccount = /already|registered|exists/i.test(error.message);
+
+      if (isWeakPassword) {
+        return response({
+          error: "Ce code de reconnaissance est refusé par Supabase car il est trop faible ou figure parmi des codes compromis. Choisissez un code unique, différent de vos autres mots de passe.",
+          code: "SIGNUP_WEAK_PASSWORD"
+        }, 400, origin);
+      }
+
+      const status = isExistingAccount ? 409 : 400;
 
       return response({
         error: status === 409
           ? "Un compte existe déjà pour cette adresse. Connectez-vous ou utilisez la récupération du code."
-          : "Impossible de préparer la confirmation e-mail.",
+          : "Impossible de préparer la confirmation e-mail. Réessayez avec un autre code de reconnaissance si le problème persiste.",
         code: "SIGNUP_OTP_GENERATION_ERROR"
       }, status, origin);
     }
