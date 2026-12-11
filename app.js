@@ -2037,11 +2037,14 @@ function initializeRegisterFormValidation() {
                 ["RHL", "RHL"], ["SIC", "SIC"], ["TOI", "TOI"], ["COM", "COM"]
             ]
         },
-        EMIA: [
-            ["GEN", "GEN - Génie"], ["GRH", "GRH - Gestion des ressources humaines"],
-            ["INF", "INF - Infanterie"], ["TOI", "TOI - Transmissions et systèmes d’information"],
-            ["BLD", "BLD - Combat des blindés"], ["OTHER", "Autre (à préciser)"]
-        ]
+        EMIA: {
+            EPREUVES: [
+                ["SI", "Sciences (SI)"],
+                ["SES", "Sciences économiques et sociales (SES)"],
+                ["L", "Lettres (L)"]
+            ],
+            TITRES: [["OTHER", "Autre (à préciser)"]]
+        }
     };
     const voieOptions = {
         ODS: [["COA", "COA — Corps des officiers des armes"], ["CTA", "CTA — Corps technique et administratif"]],
@@ -2063,8 +2066,8 @@ function initializeRegisterFormValidation() {
 
         const previousSpecialty = specialtySelect.value;
         specialtySelect.replaceChildren(new Option("Sélectionner une spécialité", ""));
-        const contestSpecialties = concours === "ODS"
-            ? (specialtyOptions.ODS[voieSelect.value] || [])
+        const contestSpecialties = concours === "ODS" || concours === "EMIA"
+            ? (specialtyOptions[concours][voieSelect.value] || [])
             : (specialtyOptions[concours] || specialtyOptions.BM4);
         contestSpecialties.forEach(([value, label]) => {
             specialtySelect.add(new Option(label, value));
