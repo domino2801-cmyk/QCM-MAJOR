@@ -2298,7 +2298,7 @@ async function loadAdminData() {
     const loadProfiles = async (specialtyColumn, includeCreatedAt = false) => {
         const pageSize = 1000;
         const allProfiles = [];
-        const selectedColumns = `id,email,name,${specialtyColumn}${includeCreatedAt ? ",created_at" : ""}`;
+        const selectedColumns = `id,email,name,${specialtyColumn},concours${includeCreatedAt ? ",created_at" : ""}`;
 
         for (let offset = 0; ; offset += pageSize) {
             const page = await supabaseRestRequest(
@@ -2376,6 +2376,7 @@ async function loadAdminData() {
             email: profile.email,
             name: profile.name,
             specialty: profile.speciality || profile.specialty,
+            concours: profile.concours || "BM4",
             blocked: blockedAccountIds.has(String(profile.id)),
             createdAt: profile.created_at || ""
         }));
@@ -2385,6 +2386,7 @@ async function loadAdminData() {
                 email: profile.email,
                 name: profile.name,
                 specialty: profile.speciality || profile.specialty,
+                concours: profile.concours || "BM4",
                 blocked: blockedAccountIds.has(String(profile.id)),
                 createdAt: profile.created_at || ""
             };
@@ -3982,12 +3984,13 @@ function classifyAdminDoctrineCandidate(summary) {
     };
 }
 
-function getAdminDashboardSummaries(specialtyId = "admin-dashboard-specialty", searchId = "admin-dashboard-search", classificationMode = "doctrine") {
+function getAdminDashboardSummaries(specialtyId = "admin-dashboard-specialty", searchId = "admin-dashboard-search", classificationMode = "doctrine", concoursFilter = "BM4") {
     const search = (document.getElementById(searchId)?.value || "").trim().toLowerCase();
     const specialty = document.getElementById(specialtyId)?.value || "";
     const useDoctrine = classificationMode !== "qcm";
     const all = buildCandidateSummaries(getAdminResultsData())
         .filter(summary => String(summary.specialty || "").trim().toUpperCase() !== "OG")
+        .filter(summary => String(summary.concours || "BM4").trim().toUpperCase() === String(concoursFilter || "BM4").trim().toUpperCase())
         .map(summary => {
             const withReminder = {
                 ...summary,
@@ -4022,10 +4025,11 @@ function renderAdminCandidateDashboard(config = {}) {
     const messageId = config.messageId || "admin-dashboard-message";
     const searchId = config.searchId || "admin-dashboard-search";
     const classificationMode = config.classificationMode || "doctrine";
+    const concoursFilter = config.concoursFilter || "BM4";
     const cards = document.getElementById(cardsId);
     if (!cards) return;
     const specialtySelect = document.getElementById(specialtyId);
-    const { all, filtered } = getAdminDashboardSummaries(specialtyId, searchId, classificationMode);
+    const { all, filtered } = getAdminDashboardSummaries(specialtyId, searchId, classificationMode, concoursFilter);
     if (specialtySelect) {
         const selected = specialtySelect.value;
         const specialties = [...new Set(all.map(summary => summary.specialty).filter(Boolean))]
@@ -4132,6 +4136,20 @@ function renderAdminResults() {
     const { results, accounts } = getAdminResultsData();
     if (!list) return;
     renderAdminCandidateDashboard({ classificationMode: "qcm" });
+    renderAdminCandidateDashboard({
+        specialtyId: "admin-ods-specialty",
+        cardsId: "admin-ods-cards",
+        messageId: "admin-ods-message",
+        classificationMode: "qcm",
+        concoursFilter: "ODS"
+    });
+    renderAdminCandidateDashboard({
+        specialtyId: "admin-emia-specialty",
+        cardsId: "admin-emia-cards",
+        messageId: "admin-emia-message",
+        classificationMode: "qcm",
+        concoursFilter: "EMIA"
+    });
     const candidateFilter = document.getElementById("admin-results-candidate-filter");
     const search = document.getElementById("admin-results-search")?.value.trim().toLowerCase() || "";
     let selectedCandidate = candidateFilter?.value || "";
