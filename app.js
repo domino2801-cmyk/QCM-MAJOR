@@ -3127,7 +3127,6 @@ function renderAdminAccounts() {
     }
 
     const createAccountGroup = (label, entries, className) => {
-        if (!entries.length) return null;
         const accordion = document.createElement("details");
         accordion.className = className;
         const summary = document.createElement("summary");
