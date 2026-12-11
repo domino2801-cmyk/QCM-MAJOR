@@ -4140,7 +4140,20 @@ function renderAdminOperationalDashboard() {
     renderAdminCandidateDashboard({
         specialtyId: "admin-operational-dashboard-specialty",
         cardsId: "admin-operational-dashboard-cards",
-        messageId: "admin-operational-dashboard-message"
+        messageId: "admin-operational-dashboard-message",
+        concoursFilter: "BM4"
+    });
+    renderAdminCandidateDashboard({
+        specialtyId: "admin-operational-ods-specialty",
+        cardsId: "admin-operational-ods-cards",
+        messageId: "admin-operational-ods-message",
+        concoursFilter: "ODS"
+    });
+    renderAdminCandidateDashboard({
+        specialtyId: "admin-operational-emia-specialty",
+        cardsId: "admin-operational-emia-cards",
+        messageId: "admin-operational-emia-message",
+        concoursFilter: "EMIA"
     });
 }
 
