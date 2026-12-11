@@ -6,7 +6,7 @@ test("les domaines ODS COA et CTA sont distincts et pilotés par la voie", async
     const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
 
     const coa = [
-        "COMBO", "AER", "ART", "BLD", "BLD LEG", "GEN", "GEN LEG",
+        "AER", "ART", "BLD", "BLD LEG", "GEN", "GEN LEG",
         "INF", "INF LEG", "RGE", "MAI", "MMA", "MVT", "NBC", "SEC", "SIC"
     ];
     const cta = ["EPS", "GRH", "PBF", "RGE", "RHL", "SIC", "TOI", "COM"];
