@@ -25,15 +25,15 @@ test("chaque réponse est vérifiée et enregistrée côté serveur dans une ten
 });
 
 test("le corrigé est transmis uniquement après le dépôt de la réponse", () => {
-    assert.match(feedbackMigration, /create or replace function public\\.grade_question_answer_feedback/i);
-    assert.doesNotMatch(feedbackMigration, /drop function if exists public\\.grade_question_answer\\(/i);
-    assert.match(feedbackMigration, /public\\.grade_question_answer\\(p_question_id, p_selected_index, p_attempt_id\\)/i);
+    assert.ok(feedbackMigration.includes("create or replace function public.grade_question_answer_feedback("));
+    assert.ok(!feedbackMigration.includes("drop function if exists public.grade_question_answer("));
+    assert.ok(feedbackMigration.includes("public.grade_question_answer(p_question_id, p_selected_index, p_attempt_id)"));
     assert.match(feedbackMigration, /returns jsonb/i);
     assert.ok(feedbackMigration.includes("'correct_index', v_correct_index"));
     assert.ok(feedbackMigration.includes("'correct_answer', v_correct_answer"));
     assert.match(feedbackMigration, /QUESTION_COOLDOWN/);
     assert.match(feedbackMigration, /ANSWER_ALREADY_RECORDED/);
-    assert.match(feedbackMigration, /grant execute on function public\\.grade_question_answer_feedback\\(text, integer, uuid\\) to authenticated/i);
+    assert.ok(feedbackMigration.includes("grant execute on function public.grade_question_answer_feedback(text, integer, uuid) to authenticated;"));
 });
 test("le score final est recalculé depuis les réponses vérifiées, jamais depuis les compteurs du navigateur", () => {
     const saveFunction = migration.match(/create or replace function public\.save_quiz_result[\s\S]*?\$\$;/i)?.[0] || "";
