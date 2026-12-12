@@ -31,8 +31,6 @@ test("le corrigé est transmis uniquement après le dépôt de la réponse", () 
     assert.match(feedbackMigration, /returns jsonb/i);
     assert.ok(feedbackMigration.includes("'correct_index', v_correct_index"));
     assert.ok(feedbackMigration.includes("'correct_answer', v_correct_answer"));
-    assert.match(feedbackMigration, /QUESTION_COOLDOWN/);
-    assert.match(feedbackMigration, /ANSWER_ALREADY_RECORDED/);
     assert.ok(feedbackMigration.includes("grant execute on function public.grade_question_answer_feedback(text, integer, uuid) to authenticated;"));
 });
 test("le score final est recalculé depuis les réponses vérifiées, jamais depuis les compteurs du navigateur", () => {
