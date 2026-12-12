@@ -193,7 +193,7 @@ test("Edge Function keeps admin gates and only cleans Storage after Auth deletio
   const authDelete = source.indexOf("adminClient.auth.admin.deleteUser(targetId, false)");
   const storageCleanup = source.indexOf("removeAccountStorageObjects(adminClient.storage, targetId)");
 
-  assert.ok(source.includes("match(/^Bearer\\\\s+(.+)$/i)"), "Bearer parser must match whitespace between scheme and token");
+  assert.ok(source.includes("match(/^Bearer\\s+(.+)$/i)"), "Bearer parser must match whitespace between scheme and token");
   assert.ok(callerCheck >= 0);
   assert.ok(adminCheck > callerCheck);
   assert.ok(selfDeleteCheck > callerCheck);
