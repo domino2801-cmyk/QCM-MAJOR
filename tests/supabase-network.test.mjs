@@ -37,7 +37,7 @@ function harness({ requestBehavior, results, upserts } = {}) {
             calls.push({ url, options });
             if (requestBehavior) return requestBehavior(url, options, calls);
             return {
-                result: { id: "attempt-1", user_id: "candidate-1" },
+                result: { id: "550e8400-e29b-41d4-a716-446655440000", user_id: "candidate-1" },
                 progress: { max_unlocked_questions: 20 }
             };
         },
@@ -51,8 +51,8 @@ function harness({ requestBehavior, results, upserts } = {}) {
 }
 
 const validResult = {
-    id: "attempt-1",
-    attemptId: "attempt-1",
+    id: "550e8400-e29b-41d4-a716-446655440000",
+    attemptId: "550e8400-e29b-41d4-a716-446655440000",
     candidateId: "candidate-1",
     theme: "all",
     feedbackMode: "exam",
@@ -65,14 +65,14 @@ const validResult = {
 };
 
 test("la synchronisation demande au serveur de recalculer et d'enregistrer le bilan", async () => {
-    const h = harness({ results: [validResult], upserts: ["attempt-1"] });
+    const h = harness({ results: [validResult], upserts: ["550e8400-e29b-41d4-a716-446655440000"] });
     await vm.runInNewContext("flushPendingResultSync()", h.context);
 
     assert.equal(h.calls.length, 1);
     assert.equal(h.calls[0].url, "/rpc/save_quiz_result");
     assert.equal(h.calls[0].options.method, "POST");
     assert.deepEqual(JSON.parse(JSON.stringify(h.calls[0].options.body)), {
-        p_attempt_id: "attempt-1",
+        p_attempt_id: "550e8400-e29b-41d4-a716-446655440000",
         p_theme: "all",
         p_feedback_mode: "exam",
         p_expected_total: 10
@@ -87,12 +87,12 @@ test("la synchronisation demande au serveur de recalculer et d'enregistrer le bi
 test("une réponse serveur non concordante ne marque jamais le résultat comme synchronisé", async () => {
     const h = harness({
         results: [validResult],
-        upserts: ["attempt-1"],
-        requestBehavior: async () => ({ result: { id: "other-attempt", user_id: "candidate-1" } })
+        upserts: ["550e8400-e29b-41d4-a716-446655440000"],
+        requestBehavior: async () => ({ result: { id: "550e8400-e29b-41d4-a716-446655440001", user_id: "candidate-1" } })
     });
     await assert.rejects(vm.runInNewContext("flushPendingResultSync()", h.context), /n’a pas confirmé/);
     assert.equal(h.stored[0].synced, false);
-    assert.deepEqual(h.context.pendingResultSync.upserts, ["attempt-1"]);
+    assert.deepEqual(h.context.pendingResultSync.upserts, ["550e8400-e29b-41d4-a716-446655440000"]);
 });
 
 test("un ancien résultat local sans réponses serveur n'est jamais importé comme résultat officiel", async () => {
@@ -113,9 +113,9 @@ test("une suppression distante reste disponible pour l'administration, sans réa
 });
 
 test("aucun appel réseau n'est effectué sans session Supabase", async () => {
-    const h = harness({ results: [validResult], upserts: ["attempt-1"] });
+    const h = harness({ results: [validResult], upserts: ["550e8400-e29b-41d4-a716-446655440000"] });
     h.context.getStoredSupabaseSession = () => null;
     await vm.runInNewContext("flushPendingResultSync()", h.context);
     assert.equal(h.calls.length, 0);
-    assert.deepEqual(h.context.pendingResultSync.upserts, ["attempt-1"]);
+    assert.deepEqual(h.context.pendingResultSync.upserts, ["550e8400-e29b-41d4-a716-446655440000"]);
 });
