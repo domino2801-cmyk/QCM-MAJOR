@@ -30,8 +30,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: Test authentication handoff
-        run: node --test tests/doctrine-access.test.mjs
+      - name: Test account creation and authentication handoff
+        run: node --test tests/auth-signup-static.test.mjs tests/doctrine-access.test.mjs
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
