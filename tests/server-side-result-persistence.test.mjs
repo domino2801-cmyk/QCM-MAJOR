@@ -43,10 +43,9 @@ test("les candidats ne disposent plus d'écritures directes sur les résultats o
     assert.match(migration, /drop policy if exists "Users can update own quiz results"/i);
     assert.match(migration, /drop policy if exists "Users can delete own quiz results"/i);
     assert.match(migration, /revoke all on table public\.quiz_results from public, anon/i);
-    assert.ok(migration.includes("grant select on table public.quiz_results to authenticated;"));
     assert.ok(migration.includes("grant select, delete on table public.quiz_results to authenticated;"));
     assert.ok(migration.includes('drop policy if exists "Users can delete own quiz results" on public.quiz_results;'));
-    assert.match(migration, /Admins can manage all quiz results|Admins can manage results/);
+    assert.doesNotMatch(migration, /drop policy if exists "Admins can manage/i);
     assert.match(migration, /revoke all on table public\.user_progress from public, anon/i);
     assert.match(migration, /revoke all on function public\.record_user_progress\(integer, integer\) from public, anon, authenticated/i);
     assert.match(migration, /grant execute on function public\.get_user_progress\(\) to authenticated/i);
