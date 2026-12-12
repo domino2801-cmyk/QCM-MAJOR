@@ -15,6 +15,7 @@ function fixture() {
     const campaign = [0, 1].map(() => ({ classList: { toggle() {} } }));
     const calls = [];
     const storage = new Map();
+    let serverMaximum = 10;
     const context = {
         progressionMaximum: 10,
         currentAuthenticatedAccount: { id: "alice" },
@@ -26,18 +27,15 @@ function fixture() {
         getStoredSupabaseSession: () => ({ access_token: "token" }),
         supabaseRestRequest: async (path, options) => {
             calls.push({ path, options });
-            if (path.startsWith("/rpc/")) {
-                const { question_count, points } = options.body;
-                const threshold = { 10: 24, 20: 52, 30: 84, 40: 120 }[question_count];
-                return { max_unlocked_questions: threshold && points >= threshold ? question_count + 10 : question_count };
+            if (path === "/rpc/get_user_progress") {
+                return { max_unlocked_questions: serverMaximum };
             }
-            if (options.method === "POST") return null;
-            return [{ max_unlocked_questions: 30 }];
+            return null;
         },
         console
     };
     vm.runInNewContext(code, context);
-    return { context, buttons, campaign, calls, storage };
+    return { context, buttons, campaign, calls, storage, setServerMaximum: value => { serverMaximum = value; } };
 }
 
 test("les choix et les deux modes haute intensité suivent le palier", () => {
@@ -49,18 +47,19 @@ test("les choix et les deux modes haute intensité suivent le palier", () => {
     }
 });
 
-test("les seuils exacts et les points manquants sont calculés en score brut", async () => {
+test("la progression affichée provient exclusivement du palier retourné par le serveur", async () => {
     const f = fixture();
-    for (const [questions, threshold] of [[10, 24], [20, 52], [30, 84], [40, 120]]) {
-        const missed = await f.context.verifierProgression(threshold - 1, questions, "alice");
+    for (const questions of [10, 20, 30, 40]) {
+        const missed = await f.context.verifierProgression(-999, questions, "alice");
         assert.equal(missed.succes, false);
-        assert.match(missed.message, /1 point/);
-        const passed = await f.context.verifierProgression(threshold, questions, "alice");
+        assert.match(missed.message, /Seuil de progression non atteint/);
+        f.setServerMaximum(questions + 10);
+        const passed = await f.context.verifierProgression(0, questions, "alice");
         assert.equal(passed.succes, true);
         assert.equal(passed.prochaineEtape, questions + 10);
         assert.equal(f.storage.get("max_unlocked_questions:alice"), String(questions + 10));
     }
-    assert.equal(f.calls.length, 8);
+    assert.ok(f.calls.every(call => call.path === "/rpc/get_user_progress"));
 });
 
 test("les nouveaux seuils correspondent aux notes sur 20 et s'appliquent aux anciens résultats", () => {
@@ -77,6 +76,7 @@ test("les nouveaux seuils correspondent aux notes sur 20 et s'appliquent aux anc
 
 test("la progression est chargée par compte et les erreurs sont propagées", async () => {
     const f = fixture();
+    f.setServerMaximum(30);
     await f.context.chargerProgression("alice");
     assert.equal(f.storage.get("max_unlocked_questions:alice"), "30");
     assert.equal(f.buttons[2].disabled, false);
@@ -85,21 +85,11 @@ test("la progression est chargée par compte et les erreurs sont propagées", as
     await assert.rejects(f.context.verifierProgression(24, 10, "alice"), /réseau/);
 });
 
-test("les résultats historiques sont réconciliés avant le chargement du palier", async () => {
+test("le chargement de progression passe par la RPC serveur sans écriture directe du navigateur", async () => {
     const f = fixture();
-    const calls = [];
-    f.context.supabaseRestRequest = async (path, options = {}) => {
-        calls.push(path);
-        if (path === "/rpc/reconcile_user_progress_from_results") {
-            return { max_unlocked_questions: 50 };
-        }
-        if (options.method === "POST") return null;
-        return [{ max_unlocked_questions: 50 }];
-    };
-
+    f.setServerMaximum(50);
     await f.context.chargerProgression("alice");
-
-    assert.ok(calls.indexOf("/rpc/reconcile_user_progress_from_results") < calls.findIndex(path => path.includes("select=max_unlocked_questions")));
+    assert.deepEqual(f.calls.map(call => call.path), ["/rpc/get_user_progress"]);
     assert.equal(f.context.progressionMaximum, 50);
     f.buttons.forEach(button => assert.equal(button.disabled, false));
     f.campaign.forEach(button => assert.equal(button.disabled, false));

@@ -38,6 +38,7 @@ let reviewItems = [];
 let questionTransitionLocked = false;
 let displayedQuestion = null;
 let currentQuizRunId = 0;
+let currentQuizAttemptId = null;
 let finalizedQuizRunId = -1;
 let quizTimerInterval = null;
 let quizTimerDeadline = null;
@@ -351,50 +352,45 @@ function afficherProgression(maximum) {
 async function chargerProgression(userId) {
     afficherProgression(10);
     const accessToken = getStoredSupabaseSession()?.access_token;
-    if (!accessToken || !userId) throw new Error("Session candidat indisponible.");
-    await supabaseRestRequest("/user_progress?on_conflict=user_id", {
-        method: "POST", accessToken, prefer: "resolution=ignore-duplicates",
-        body: [{ user_id: userId }]
-    });
-    await supabaseRestRequest("/rpc/reconcile_user_progress_from_results", {
+    if (!accessToken || !userId || currentAuthenticatedAccount?.id !== userId) {
+        throw new Error("Session candidat indisponible.");
+    }
+    const progress = await supabaseRestRequest("/rpc/get_user_progress", {
         method: "POST", accessToken, body: {}
     });
-    const rows = await supabaseRestRequest(`/user_progress?user_id=eq.${encodeURIComponent(userId)}&select=max_unlocked_questions`, { accessToken });
-    if (!Array.isArray(rows) || rows.length !== 1 || ![10, 20, 30, 40, 50].includes(rows[0].max_unlocked_questions)) {
+    const value = Array.isArray(progress) ? progress[0] : progress;
+    if (!value || ![10, 20, 30, 40, 50].includes(value.max_unlocked_questions)) {
         throw new Error("Progression introuvable ou invalide.");
     }
     if (currentAuthenticatedAccount?.id !== userId) return;
-    afficherProgression(rows[0].max_unlocked_questions);
+    afficherProgression(value.max_unlocked_questions);
     try { localStorage.setItem(`max_unlocked_questions:${userId}`, String(progressionMaximum)); }
     catch (error) { console.warn("Stockage local de la progression indisponible.", error); }
 }
 
 async function verifierProgression(scoreObtenu, nbQuestions, userId) {
-    const seuils = { 10: 24, 20: 52, 30: 84, 40: 120 };
-    if (![10, 20, 30, 40, 50].includes(nbQuestions) || !Number.isInteger(scoreObtenu) ||
-        scoreObtenu < -nbQuestions || scoreObtenu > nbQuestions * 4 ||
-        !userId || currentAuthenticatedAccount?.id !== userId) {
+    if (![10, 20, 30, 40, 50].includes(nbQuestions)
+        || !userId || currentAuthenticatedAccount?.id !== userId) {
         throw new Error("Résultat ou session invalide.");
     }
     const accessToken = getStoredSupabaseSession()?.access_token;
     if (!accessToken) throw new Error("Session candidat indisponible.");
-    const progress = await supabaseRestRequest("/rpc/record_user_progress", {
-        method: "POST", accessToken, body: { question_count: nbQuestions, points: scoreObtenu }
+    const progress = await supabaseRestRequest("/rpc/get_user_progress", {
+        method: "POST", accessToken, body: {}
     });
     const value = Array.isArray(progress) ? progress[0] : progress;
     if (!value || ![10, 20, 30, 40, 50].includes(value.max_unlocked_questions)) {
-        throw new Error("Réponse de progression invalide.");
+        throw new Error("Progression serveur indisponible.");
     }
     if (currentAuthenticatedAccount?.id !== userId) throw new Error("La session a changé.");
     afficherProgression(value.max_unlocked_questions);
     try { localStorage.setItem(`max_unlocked_questions:${userId}`, String(progressionMaximum)); }
     catch (error) { console.warn("Stockage local de la progression indisponible.", error); }
     if (nbQuestions === 50) return { succes: true, message: "Combat terminé.", prochaineEtape: 50 };
-    if (scoreObtenu < seuils[nbQuestions]) {
-        const manquants = seuils[nbQuestions] - scoreObtenu;
-        return { succes: false, message: `Repli stratégique : ${manquants} point(s) manquant(s).`, prochaineEtape: nbQuestions };
+    if (value.max_unlocked_questions > nbQuestions) {
+        return { succes: true, message: "Objectif atteint ! Engagement débloqué.", prochaineEtape: value.max_unlocked_questions };
     }
-    return { succes: true, message: "Objectif atteint ! Engagement débloqué.", prochaineEtape: nbQuestions + 10 };
+    return { succes: false, message: "Résultat enregistré. Seuil de progression non atteint.", prochaineEtape: nbQuestions };
 }
 
 async function submitQuestionReport(question, answers, themeId, details) {
@@ -664,6 +660,7 @@ function normalizeResultRecord(rawResult = {}) {
 
     return {
         id: rawResult.id || createRecordId(),
+        attemptId: rawResult.attempt_id || rawResult.attemptId || null,
         candidateId: rawResult.user_id || rawResult.candidate_id || rawResult.candidateId || "candidat-inconnu",
         label: rawResult.label || rawResult.name || rawResult.email || "Candidat inconnu",
         email: rawResult.email || "",
@@ -1161,23 +1158,22 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
     if (!supabase || !accessToken || !currentAuthenticatedAccount?.id) {
         throw new Error("Une connexion active est nécessaire pour corriger la réponse.");
     }
-    if (questionId == null || (selectedIndex !== null
+    if (!currentQuizAttemptId || questionId == null || (selectedIndex !== null
         && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3))) {
-        throw new Error("La question ou la réponse sélectionnée est invalide.");
+        throw new Error("La tentative, la question ou la réponse sélectionnée est invalide.");
     }
-
     const isCorrect = await supabaseRestRequest("/rpc/grade_question_answer", {
         method: "POST",
         accessToken,
         body: {
             p_question_id: String(questionId),
-            p_selected_index: selectedIndex
+            p_selected_index: selectedIndex,
+            p_attempt_id: currentQuizAttemptId
         }
     });
     if (typeof isCorrect !== "boolean") {
         throw new Error("Le serveur n’a pas renvoyé un résultat de correction valide.");
     }
-    // Le serveur ne transmet plus l’index de la bonne réponse au navigateur.
     return { correctIndex: null, isCorrect };
 }
 
@@ -1262,60 +1258,45 @@ async function flushPendingResultSync() {
     const upsertResults = upsertIds
         .map(resultId => getResults().find(result => result.id === resultId))
         .filter(Boolean);
-    if (upsertResults.length > 0) {
-        let upserts;
-        try {
-            upserts = upsertResults.map(result => toSupabaseResultPayload(result, "user_id"));
-            await supabaseRestRequest("/quiz_results?on_conflict=id", {
-                method: "POST",
-                accessToken,
-                prefer: "resolution=merge-duplicates,return=minimal",
-                body: upserts
-            });
-        } catch (primaryError) {
-            try {
-                upserts = upsertResults.map(result => toSupabaseResultPayload(result, "candidate_id"));
-                await supabaseRestRequest("/quiz_results?on_conflict=id", {
-                    method: "POST",
-                    accessToken,
-                    prefer: "resolution=merge-duplicates,return=minimal",
-                    body: upserts
-                });
-            } catch (candidateColumnError) {
-                if (!isMissingFeedbackModeColumn(primaryError) && !isMissingFeedbackModeColumn(candidateColumnError)) {
-                    throw primaryError;
-                }
+    const verifiedResults = upsertResults.filter(result => (
+        typeof result.attemptId === "string"
+        && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(result.attemptId)
+    ));
+    const legacyUnverifiedIds = new Set(
+        upsertResults.filter(result => !verifiedResults.includes(result)).map(result => result.id)
+    );
 
-                try {
-                    upserts = upsertResults.map(result => toSupabaseResultPayload(result, "user_id", false));
-                    await supabaseRestRequest("/quiz_results?on_conflict=id", {
-                        method: "POST",
-                        accessToken,
-                        prefer: "resolution=merge-duplicates,return=minimal",
-                        body: upserts
-                    });
-                } catch {
-                    try {
-                        upserts = upsertResults.map(result => toSupabaseResultPayload(result, "candidate_id", false));
-                        await supabaseRestRequest("/quiz_results?on_conflict=id", {
-                            method: "POST",
-                            accessToken,
-                            prefer: "resolution=merge-duplicates,return=minimal",
-                            body: upserts
-                        });
-                    } catch {
-                        throw primaryError;
-                    }
-                }
+    // Les anciens bilans locaux ne contiennent pas les réponses vérifiées :
+    // ils restent consultables localement, mais ne sont jamais importés comme résultats officiels.
+    if (legacyUnverifiedIds.size > 0) {
+        pendingResultSync.upserts = pendingResultSync.upserts.filter(id => !legacyUnverifiedIds.has(id));
+    }
+
+    const syncedIds = new Set();
+    for (const result of verifiedResults) {
+        const saved = await supabaseRestRequest("/rpc/save_quiz_result", {
+            method: "POST",
+            accessToken,
+            body: {
+                p_attempt_id: result.attemptId,
+                p_theme: String(result.theme),
+                p_feedback_mode: result.feedbackMode,
+                p_expected_total: result.total
             }
+        });
+        if (!saved?.result || saved.result.id !== result.attemptId
+            || saved.result.user_id !== currentAuthenticatedAccount?.id) {
+            throw new Error("Le serveur n’a pas confirmé l’enregistrement du résultat vérifié.");
         }
-        const syncedIds = new Set(upsertResults.map(result => result.id));
+        syncedIds.add(result.id);
+    }
+
+    if (syncedIds.size > 0) {
         setResults(getResults().map(result => (
             syncedIds.has(result.id) ? { ...result, synced: true } : result
         )));
         pendingResultSync.upserts = pendingResultSync.upserts.filter(id => !syncedIds.has(id));
     }
-
     persistPendingResultSync();
 }
 
@@ -1457,17 +1438,16 @@ function refreshVisibleLoginGlobalRanking() {
 
 async function saveResult(result) {
     const normalizedResult = normalizeResultRecord({ ...result, synced: false });
-    const nextResults = [normalizedResult, ...getResults()];
+    const nextResults = [normalizedResult, ...getResults().filter(item => item.id !== normalizedResult.id)];
     setResults(nextResults);
     queueResultUpsert(normalizedResult);
-
-    if (!supabase) return;
-
+    if (!supabase) return false;
     try {
         await flushPendingResultSync();
     } catch {
-        // Conserver la copie locale si la synchronisation Supabase échoue.
+        // Conserver le bilan local ; la file retentera la finalisation idempotente.
     }
+    return getResults().some(item => item.id === normalizedResult.id && item.synced === true);
 }
 
 function updateThemeQuestionCounts() {
@@ -6431,7 +6411,7 @@ function isQuizTimeExpired(quizRunId) {
     return false;
 }
 
-function expireQuiz(quizRunId) {
+async function expireQuiz(quizRunId) {
     if (quizRunId !== currentQuizRunId || expiredQuizRunId === quizRunId
         || finalizedQuizRunId === quizRunId) return;
     expiredQuizRunId = quizRunId;
@@ -6451,10 +6431,14 @@ function expireQuiz(quizRunId) {
 
     while (quizEngine.index < quizEngine.questions.length) {
         const question = quizEngine.getCurrent();
-        reviewItems.push({
-            type: "skipped",
-            question: question.q
-        });
+        try {
+            await gradeSupabaseQuestionAnswer(question.id, null);
+        } catch (error) {
+            // Le bilan local reste affichable ; la sauvegarde serveur refusera
+            // toute tentative dont toutes les réponses ne sont pas vérifiées.
+            console.warn("Enregistrement serveur d’une question passée impossible.", error);
+        }
+        reviewItems.push({ type: "skipped", question: question.q });
         quizEngine.answer(null, false);
     }
 
@@ -6531,6 +6515,7 @@ function startQuiz() {
     questionTransitionLocked = false;
     displayedQuestion = null;
     currentQuizRunId += 1;
+    currentQuizAttemptId = createRecordId();
     finalizedQuizRunId = -1;
     expiredQuizRunId = -1;
     const expiryStatus = document.getElementById("quiz-expiry-status");
@@ -6940,8 +6925,12 @@ async function bilanFinal(quizRunId = typeof currentQuizRunId === "number" ? cur
         const candidateId = String(account?.id || (email !== "Candidat inconnu" ? email : "candidat-inconnu"));
         const label = getCandidateLabel(account, candidateId);
         const playedAt = new Date();
+        const attemptId = typeof currentQuizAttemptId === "string" && currentQuizAttemptId
+            ? currentQuizAttemptId
+            : createRecordId();
         const resultRecord = {
-            id: createRecordId(),
+            id: attemptId,
+            attemptId,
             candidateId,
             label,
             email: email === "Candidat inconnu" ? "" : email,
@@ -6970,17 +6959,6 @@ async function bilanFinal(quizRunId = typeof currentQuizRunId === "number" ? cur
         setResultText(["stat-skipped"], quizEngine.stats.skipped);
         const progressionStatus = document.getElementById("result-progression");
         if (progressionStatus) progressionStatus.textContent = "";
-        if ([10, 20, 30, 40, 50].includes(total) && typeof verifierProgression === "function") {
-            void verifierProgression(quizEngine.stats.points, total, account?.id)
-                .then(progression => {
-                    if (isCurrentQuizRun() && progressionStatus) progressionStatus.textContent = progression.message;
-                })
-                .catch(error => {
-                    console.warn("Enregistrement de la progression impossible.", error);
-                    if (isCurrentQuizRun() && progressionStatus) progressionStatus.textContent = "Progression non enregistrée. Vérifiez votre connexion.";
-                });
-        }
-
         const motivationElement = document.getElementById("result-motivation");
         if (motivationElement) {
             const feedback = getRandomMotivationalPhrase(note);
@@ -7017,8 +6995,22 @@ async function bilanFinal(quizRunId = typeof currentQuizRunId === "number" ? cur
         }
 
         try {
-            await saveResult(resultRecord);
+            const resultSynced = await saveResult(resultRecord);
             if (!isCurrentQuizRun()) return;
+            if ([10, 20, 30, 40, 50].includes(total) && typeof verifierProgression === "function") {
+                if (!resultSynced) {
+                    if (progressionStatus) progressionStatus.textContent = "Résultat en attente de validation serveur. La progression sera actualisée après synchronisation.";
+                } else {
+                    void verifierProgression(quizEngine.stats.points, total, account?.id)
+                        .then(progression => {
+                            if (isCurrentQuizRun() && progressionStatus) progressionStatus.textContent = progression.message;
+                        })
+                        .catch(error => {
+                            console.warn("Lecture de la progression impossible.", error);
+                            if (isCurrentQuizRun() && progressionStatus) progressionStatus.textContent = "Progression momentanément indisponible.";
+                        });
+                }
+            }
             if (typeof loadPublicGlobalRanking === "function") {
                 try {
                     await loadPublicGlobalRanking();
