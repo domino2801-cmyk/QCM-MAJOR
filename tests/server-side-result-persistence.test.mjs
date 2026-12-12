@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const migration = readFileSync(path.join(root, "supabase/migrations/20261212090000_secure_quiz_result_persistence.sql"), "utf8");
+const feedbackMigration = readFileSync(path.join(root, "supabase/migrations/20261212111000_restore_quiz_answer_feedback.sql"), "utf8");
 const app = readFileSync(path.join(root, "app.js"), "utf8");
 
 test("chaque réponse est vérifiée et enregistrée côté serveur dans une tentative immuable", () => {
@@ -23,6 +24,15 @@ test("chaque réponse est vérifiée et enregistrée côté serveur dans une ten
     assert.match(migration, /ANSWER_ALREADY_RECORDED/);
 });
 
+test("le corrigé est transmis uniquement après le dépôt de la réponse", () => {
+    assert.ok(feedbackMigration.includes("create or replace function public.grade_question_answer_feedback("));
+    assert.ok(!feedbackMigration.includes("drop function if exists public.grade_question_answer("));
+    assert.ok(feedbackMigration.includes("public.grade_question_answer(p_question_id, p_selected_index, p_attempt_id)"));
+    assert.match(feedbackMigration, /returns jsonb/i);
+    assert.ok(feedbackMigration.includes("'correct_index', v_correct_index"));
+    assert.ok(feedbackMigration.includes("'correct_answer', v_correct_answer"));
+    assert.ok(feedbackMigration.includes("grant execute on function public.grade_question_answer_feedback(text, integer, uuid) to authenticated;"));
+});
 test("le score final est recalculé depuis les réponses vérifiées, jamais depuis les compteurs du navigateur", () => {
     const saveFunction = migration.match(/create or replace function public\.save_quiz_result[\s\S]*?\$\$;/i)?.[0] || "";
     assert.match(saveFunction, /security definer[\s\S]*?set search_path = ''/i);
@@ -61,5 +71,9 @@ test("le client conserve les bilans locaux mais ne publie que l'identifiant de t
     assert.doesNotMatch(app, /\/rpc\/record_user_progress/);
     assert.match(app, /currentQuizAttemptId = createRecordId\(\)/);
     assert.match(app, /await gradeSupabaseQuestionAnswer\(question\.id, null\)/);
+    assert.ok(app.includes("/rpc/grade_question_answer_feedback"));
+    assert.ok(app.includes("feedback.correct_index"));
+    assert.ok(app.includes("feedback.correct_answer"));
+    assert.ok(app.includes("correct: correction.correctAnswer"));
     assert.match(app, /Résultat en attente de validation serveur/);
 });

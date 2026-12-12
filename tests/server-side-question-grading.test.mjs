@@ -48,7 +48,7 @@ test("la correction renvoie uniquement l’index de la bonne option, même pour 
     assert.match(correctionMigration, /p_selected_index is not null[\s\S]*?p_selected_index < 0 or p_selected_index > 3/i);
     assert.match(correctionMigration, /return correct_index/i);
     assert.match(correctionMigration, /grant execute on function public\.grade_question_answer\(text, integer\) to authenticated/i);
-    assert.match(app, /const isCorrect = await supabaseRestRequest/);
+    assert.ok(app.includes("feedback = await supabaseRestRequest"));
 });
 
 test("les corrigés ne sont plus inclus dans le JavaScript envoyé aux candidats", () => {
@@ -64,15 +64,16 @@ test("les corrigés ne sont plus inclus dans le JavaScript envoyé aux candidats
 });
 
 
-test("la correction candidat ne divulgue plus l’index de la bonne réponse", () => {
+test("la correction candidat reçoit le corrigé après dépôt sans exposer la banque au chargement", () => {
     assert.match(secureFeedbackMigration, /returns boolean/i);
     assert.match(secureFeedbackMigration, /return p_selected_index is not null and p_selected_index = v_correct_index/i);
     assert.doesNotMatch(secureFeedbackMigration, /returns integer/i);
     assert.doesNotMatch(secureFeedbackMigration, /return v_correct_index\s*;/i);
     assert.match(secureFeedbackMigration, /revoke all on function public\.grade_question_answer\(text, integer\) from public, anon/i);
     assert.match(secureFeedbackMigration, /grant execute on function public\.grade_question_answer\(text, integer\) to authenticated/i);
-    assert.match(app, /typeof isCorrect !== "boolean"/);
-    assert.match(app, /return \{ correctIndex: null, isCorrect \}/);
+    assert.ok(app.includes("feedback.correct_index"));
+    assert.ok(app.includes("feedback.correct_answer"));
+    assert.ok(app.includes("correctAnswer: feedback.correct_answer"));
 });
 
 test("une question ne peut pas être sondée plusieurs fois par le même compte pendant 24 heures", () => {
