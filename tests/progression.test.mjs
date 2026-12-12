@@ -50,8 +50,6 @@ test("les choix et les deux modes haute intensité suivent le palier", () => {
 test("la progression affichée provient exclusivement du palier retourné par le serveur", async () => {
     const f = fixture();
     for (const questions of [10, 20, 30, 40]) {
-        f.context.verifierProgression(999, questions, "alice").catch(() => {});
-        f.context.currentAuthenticatedAccount.id = "alice";
         const missed = await f.context.verifierProgression(-999, questions, "alice");
         assert.equal(missed.succes, false);
         assert.match(missed.message, /Seuil de progression non atteint/);
