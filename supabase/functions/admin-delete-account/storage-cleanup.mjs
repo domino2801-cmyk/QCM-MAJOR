@@ -78,28 +78,35 @@ export async function collectAccountStoragePaths(storage, bucket, userId) {
  * partially discovered cleanup.
  */
 export async function removeAccountStorageObjects(storage, userId, buckets = ACCOUNT_STORAGE_BUCKETS) {
-  const results = [];
-  let totalRemoved = 0;
+  const plan = [];
 
+  // Validate and enumerate every bucket before deleting anything. If any
+  // listing fails, the account's Storage objects remain untouched.
   for (const bucket of buckets) {
     if (!ACCOUNT_STORAGE_BUCKETS.includes(bucket)) {
       throw new Error(`Storage bucket is not allowlisted: ${bucket}`);
     }
+    plan.push({
+      bucket,
+      paths: await collectAccountStoragePaths(storage, bucket, userId)
+    });
+  }
 
-    const paths = await collectAccountStoragePaths(storage, bucket, userId);
+  const results = [];
+  let totalRemoved = 0;
+
+  for (const item of plan) {
     let removed = 0;
-
-    for (let index = 0; index < paths.length; index += REMOVE_BATCH_SIZE) {
-      const batch = paths.slice(index, index + REMOVE_BATCH_SIZE);
-      const { error } = await storage.from(bucket).remove(batch);
+    for (let index = 0; index < item.paths.length; index += REMOVE_BATCH_SIZE) {
+      const batch = item.paths.slice(index, index + REMOVE_BATCH_SIZE);
+      const { error } = await storage.from(item.bucket).remove(batch);
       if (error) {
-        throw new Error(`Storage removal failed for ${bucket}: ${error.message || "unknown error"}`);
+        throw new Error(`Storage removal failed for ${item.bucket}: ${error.message || "unknown error"}`);
       }
       removed += batch.length;
       totalRemoved += batch.length;
     }
-
-    results.push({ bucket, removed });
+    results.push({ bucket: item.bucket, removed });
   }
 
   return { complete: true, removed: totalRemoved, buckets: results };
