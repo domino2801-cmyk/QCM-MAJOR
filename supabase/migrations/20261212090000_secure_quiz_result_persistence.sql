@@ -1,11 +1,18 @@
 begin;
 
--- Les réponses sont enregistrées côté serveur au fil du QCM.
--- Le navigateur ne transmet jamais les compteurs ni la note à la fonction de sauvegarde.
-create table if not exists public.quiz_attempt_answers (
-    attempt_id uuid not null,
+-- Les tentatives et leurs réponses sont enregistrées côté serveur.
+-- Pas de FK vers question_bank pour préserver l'historique si un admin retire une question.
+create table if not exists public.quiz_attempts (
+    id uuid primary key,
     user_id uuid not null references auth.users(id) on delete cascade,
-    question_id bigint not null references public.question_bank(id) on delete restrict,
+    created_at timestamptz not null default now(),
+    finalized_at timestamptz
+);
+
+create table if not exists public.quiz_attempt_answers (
+    attempt_id uuid not null references public.quiz_attempts(id) on delete cascade,
+    user_id uuid not null references auth.users(id) on delete cascade,
+    question_id bigint not null,
     theme_id bigint,
     selected_index integer check (selected_index between 0 and 3),
     is_correct boolean not null,
@@ -13,7 +20,9 @@ create table if not exists public.quiz_attempt_answers (
     primary key (attempt_id, question_id)
 );
 
+alter table public.quiz_attempts enable row level security;
 alter table public.quiz_attempt_answers enable row level security;
+revoke all on table public.quiz_attempts from public, anon, authenticated;
 revoke all on table public.quiz_attempt_answers from public, anon, authenticated;
 
 -- Remplace la correction isolée par une correction rattachée à une tentative.
@@ -47,6 +56,20 @@ begin
        or p_question_id !~ '^[0-9]{1,19}$'
        or (p_selected_index is not null and (p_selected_index < 0 or p_selected_index > 3)) then
         raise exception 'A valid attempt, question and answer are required' using errcode = '22023';
+    end if;
+
+    insert into public.quiz_attempts(id, user_id)
+    values (p_attempt_id, v_user_id)
+    on conflict (id) do nothing;
+
+    perform 1
+      from public.quiz_attempts t
+     where t.id = p_attempt_id
+       and t.user_id = v_user_id
+       and t.finalized_at is null
+     for update;
+    if not found then
+        raise exception 'Quiz attempt is invalid or already finalized' using errcode = '42501';
     end if;
 
     -- Rend les retries réseau idempotents, sans permettre de changer une réponse déjà déposée.
@@ -166,6 +189,16 @@ begin
         return jsonb_build_object('result', to_jsonb(v_result), 'progress', to_jsonb(v_progress));
     end if;
 
+    perform 1
+      from public.quiz_attempts t
+     where t.id = p_attempt_id
+       and t.user_id = v_user_id
+       and t.finalized_at is null
+     for update;
+    if not found then
+        raise exception 'Quiz attempt is invalid or already finalized' using errcode = '42501';
+    end if;
+
     select count(*)::integer,
            count(*) filter (where a.is_correct)::integer,
            count(*) filter (where a.selected_index is not null and not a.is_correct)::integer,
@@ -245,6 +278,12 @@ begin
            )
      where user_id = v_user_id
      returning * into strict v_progress;
+
+    update public.quiz_attempts
+       set finalized_at = now()
+     where id = p_attempt_id
+       and user_id = v_user_id
+       and finalized_at is null;
 
     return jsonb_build_object('result', to_jsonb(v_result), 'progress', to_jsonb(v_progress));
 end;
