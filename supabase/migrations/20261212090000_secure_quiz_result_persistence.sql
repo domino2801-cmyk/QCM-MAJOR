@@ -312,8 +312,8 @@ begin
     values (v_user_id)
     on conflict (user_id) do nothing;
 
-    perform public.reconcile_user_progress_from_results();
-
+    -- Les progressions historiques déjà matérialisées sont conservées.
+    -- Aucun recalcul à partir des anciens bilans non vérifiés n'est effectué ici.
     select * into strict v_progress
       from public.user_progress p
      where p.user_id = v_user_id;
