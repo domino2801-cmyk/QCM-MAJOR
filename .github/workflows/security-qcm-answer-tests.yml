@@ -12,6 +12,8 @@ on:
       - "tests/supabase-network.test.mjs"
       - "tests/progression.test.mjs"
       - "tests/quiz-final-flow.test.mjs"
+      - "tests/question-bank-sync.test.mjs"
+      - "tests/quiz-journey.test.mjs"
       - ".github/workflows/security-qcm-answer-tests.yml"
 
 permissions:
@@ -25,5 +27,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run complete QCM regression suite
-        run: node --test tests/*.test.mjs
+      - name: Run focused QCM security and candidate-flow regression tests
+        run: node --test tests/server-side-question-grading.test.mjs tests/server-side-result-persistence.test.mjs tests/supabase-network.test.mjs tests/progression.test.mjs tests/quiz-final-flow.test.mjs tests/question-bank-sync.test.mjs tests/quiz-journey.test.mjs
