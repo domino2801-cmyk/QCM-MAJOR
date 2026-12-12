@@ -310,6 +310,28 @@ Deno.serve(async (req: Request) => {
       }, status, origin);
     }
 
+
+    // If OTP generation or delivery fails, remove the newly-created, still-unconfirmed
+    // Auth identity. This prevents a failed first attempt from reserving the email.
+    const rollbackUnconfirmedSignup = async () => {
+      const createdUserId = data?.user?.id;
+      if (!createdUserId) return false;
+      const { error: deleteError } = await client.auth.admin.deleteUser(createdUserId, false);
+      if (deleteError) {
+        console.error("QCM signup rollback failed", {
+          userId: createdUserId,
+          code: deleteError.code ?? null
+        });
+        return false;
+      }
+      // Clear only the email-based rate-limit key after successful rollback.
+      // Keep the IP-based limit in place to preserve abuse protection.
+      await client.from("qcm_major_signup_rate_limits")
+        .delete()
+        .eq("key_hash", emailHash);
+      return true;
+    };
+
     const otp = data?.properties?.email_otp;
 
     if (!otp) {
@@ -318,9 +340,12 @@ Deno.serve(async (req: Request) => {
         hasProperties: !!data?.properties
       });
 
+      const rolledBack = await rollbackUnconfirmedSignup();
       return response({
-        error: "Le code OTP n'a pas pu être généré.",
-        code: "SIGNUP_OTP_MISSING",
+        error: rolledBack
+          ? "Le code OTP n'a pas pu être généré. Aucun compte incomplet n'a été conservé ; vous pouvez recommencer."
+          : "Le code OTP n'a pas pu être généré et le nettoyage automatique doit être vérifié par le support.",
+        code: rolledBack ? "SIGNUP_OTP_MISSING" : "SIGNUP_CLEANUP_REQUIRED",
         stage
       }, 502, origin);
     }
@@ -353,9 +378,12 @@ Deno.serve(async (req: Request) => {
           : "Erreur réseau inconnue"
       });
 
+      const rolledBack = await rollbackUnconfirmedSignup();
       return response({
-        error: "Le service d'envoi e-mail est momentanément indisponible.",
-        code: "SIGNUP_RESEND_NETWORK_ERROR",
+        error: rolledBack
+          ? "Le service d'envoi e-mail est momentanément indisponible. Le compte incomplet a été annulé ; vous pouvez recommencer."
+          : "L'envoi e-mail a échoué et le nettoyage du compte doit être vérifié par le support.",
+        code: rolledBack ? "SIGNUP_RESEND_NETWORK_ERROR" : "SIGNUP_CLEANUP_REQUIRED",
         stage
       }, 502, origin);
     }
@@ -368,9 +396,12 @@ Deno.serve(async (req: Request) => {
         detail: detail.slice(0, 300)
       });
 
+      const rolledBack = await rollbackUnconfirmedSignup();
       return response({
-        error: "Le compte est préparé mais l'envoi du code a échoué. Réessayez ou contactez le support.",
-        code: "SIGNUP_RESEND_ERROR",
+        error: rolledBack
+          ? "L'envoi du code a échoué. Le compte incomplet a été annulé ; vous pouvez recommencer."
+          : "L'envoi du code a échoué et le nettoyage du compte doit être vérifié par le support.",
+        code: rolledBack ? "SIGNUP_RESEND_ERROR" : "SIGNUP_CLEANUP_REQUIRED",
         stage
       }, 502, origin);
     }
