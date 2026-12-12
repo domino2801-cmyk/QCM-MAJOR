@@ -44,6 +44,7 @@ declare
     v_question_id bigint;
     v_theme_id bigint;
     v_correct_index integer;
+    v_claimed_question_id bigint;
     v_existing_selected integer;
     v_existing_correct boolean;
 begin
@@ -117,7 +118,8 @@ begin
     values (v_user_id, v_question_id, now())
     on conflict (user_id, question_id) do update
        set attempted_at = excluded.attempted_at
-     where public.question_answer_attempts.attempted_at <= now() - interval '24 hours';
+     where public.question_answer_attempts.attempted_at <= now() - interval '24 hours'
+    returning question_id into v_claimed_question_id;
 
     if not found then
         raise exception 'QUESTION_COOLDOWN' using errcode = 'P0001';
