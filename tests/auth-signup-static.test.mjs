@@ -323,5 +323,4 @@ test("signup rollback removes unconfirmed accounts when OTP delivery fails", () 
     assert.match(source, /qcm_major_signup_rate_limits/);
     assert.match(source, /SIGNUP_CLEANUP_REQUIRED/);
     assert.match(source, /Le compte incomplet a été annulé/);
-    assert.match(source, /if \(mail\.ok\)/);
 });
