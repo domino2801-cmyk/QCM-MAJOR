@@ -55,6 +55,26 @@ test("register markup keeps required ids and HTML5 constraints", () => {
     assert.doesNotMatch(html, /Mail personnel du candidat|Top 3 campagne globale|>Mot de passe</);
 });
 
+test("OTP resend control is present and preserves candidate metadata", () => {
+    assert.match(html, /id="otp-resend-btn"[^>]*>Renvoyer le code OTP/);
+    assert.match(js, /function handleOtpResend\(\)/);
+    assert.match(js, /action: "resend_otp", email/);
+    assert.match(js, /getPendingSignup\(\)/);
+    assert.match(js, /Vos informations candidat sont conservées/);
+    assert.match(js, /button\.disabled = true/);
+    assert.match(js, /Trop de demandes de code/);
+});
+
+test("OTP resend endpoint enforces server-side email and IP rate limits", () => {
+    const edge = readFileSync(`${root}/supabase/functions/qcm-major-signup/index.ts`, "utf8");
+    assert.match(edge, /action === "resend_otp"/);
+    assert.match(edge, /consumeResendLimit\(emailHash, 3\)/);
+    assert.match(edge, /consumeResendLimit\(ipHash, 12\)/);
+    assert.match(edge, /p_window_seconds: 900/);
+    assert.match(edge, /auth\/v1\/resend/);
+    assert.match(edge, /OTP_RESEND_RATE_LIMITED/);
+});
+
 test("OTP digit fields have unique ids and names", () => {
     for (let digit = 1; digit <= 6; digit += 1) {
         assert.ok(html.includes(`id="otp-digit-${digit}" name="otp_digit_${digit}" class="otp-digit"`));
