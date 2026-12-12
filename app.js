@@ -5337,6 +5337,55 @@ function initializeAuth() {
     });
 
     document.getElementById("register-form").addEventListener("submit", handleRegisterSubmit);
+    document.getElementById("otp-resend-btn")?.addEventListener("click", handleOtpResend);
+
+async function handleOtpResend() {
+    const button = document.getElementById("otp-resend-btn");
+    const pendingSignup = getPendingSignup();
+    const email = normalizeEmail(pendingSignup?.email || document.getElementById("otp-email-display")?.innerText || "");
+    if (!email) {
+        setAuthMessage("otp-message", "Adresse e-mail introuvable. Reprenez l’inscription pour conserver vos informations candidat.");
+        return;
+    }
+    if (!ensureSupabaseConfigured("otp-message") || button?.disabled) return;
+
+    button.disabled = true;
+    button.textContent = "Envoi en cours…";
+    try {
+        const response = await fetch(`${supabaseUrl}/functions/v1/qcm-major-signup`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "apikey": supabaseAnonKey },
+            body: JSON.stringify({ action: "resend_otp", email })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 429) {
+            throw new Error(result.error || "Trop de demandes. Patientez avant de demander un nouveau code.");
+        }
+        if (!response.ok || result.success !== true) {
+            throw new Error(result.error || "Le renvoi du code est momentanément indisponible.");
+        }
+        setAuthMessage("otp-message", "Demande prise en compte. Si cette adresse correspond à une inscription en attente, un nouveau code vient d’être envoyé. Vos informations candidat sont conservées.");
+        let remaining = 60;
+        button.textContent = `Renvoyer le code OTP (${remaining}s)`;
+        const cooldown = window.setInterval(() => {
+            remaining -= 1;
+            if (remaining <= 0) {
+                window.clearInterval(cooldown);
+                button.disabled = false;
+                button.textContent = "Renvoyer le code OTP";
+            } else {
+                button.textContent = `Renvoyer le code OTP (${remaining}s)`;
+            }
+        }, 1000);
+    } catch (error) {
+        const message = error?.message || "";
+        setAuthMessage("otp-message", message.includes("429") || message.toLowerCase().includes("rate")
+            ? "Trop de demandes de code. Réessayez dans quelques minutes."
+            : message || "Impossible de renvoyer le code. Vérifiez votre messagerie puis réessayez.");
+        button.disabled = false;
+        button.textContent = "Renvoyer le code OTP";
+    }
+}
 
     document.getElementById("otp-form").addEventListener("submit", async event => {
         event.preventDefault();
