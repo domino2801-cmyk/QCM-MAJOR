@@ -205,7 +205,7 @@ test("l’administration obtient les corrigés uniquement par RPC paginée", asy
     assert.equal(result.questions[0].correct, 2);
 });
 
-test("la correction transmet l’index choisi et reçoit l’index corrigé", async () => {
+test("la correction enregistre une réponse liée à la tentative et ne renvoie qu’un booléen", async () => {
     const calls = [];
     const context = {
         supabase: {},
@@ -234,15 +234,16 @@ test("la correction transmet l’index choisi et reçoit l’index corrigé", as
     });
 });
 
-test("la correction serveur renvoie la bonne option quand une question est passée", async () => {
+test("une question passée est enregistrée côté serveur dans la même tentative", async () => {
     const calls = [];
     const context = {
         supabase: {},
         currentAuthenticatedAccount: { id: "candidate-1" },
+        currentQuizAttemptId: "550e8400-e29b-41d4-a716-446655440000",
         getStoredSupabaseSession: () => ({ access_token: "candidate-token" }),
         supabaseRestRequest: async (...args) => {
             calls.push(args);
-            return 2;
+            return false;
         },
         String,
         Number,
