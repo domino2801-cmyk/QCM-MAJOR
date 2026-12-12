@@ -102,7 +102,26 @@ begin
 
     select q.id, q.theme_id,
         case
-            when q.correct_answer ~ '^[1-4]
+            when length(q.correct_answer) = 1 and q.correct_answer between '1' and '4' then q.correct_answer::integer - 1
+            when q.correct_answer = q.answer_1 then 0
+            when q.correct_answer = q.answer_2 then 1
+            when q.correct_answer = q.answer_3 then 2
+            when q.correct_answer = q.answer_4 then 3
+            else null
+        end,
+        case
+            when length(q.correct_answer) = 1 and q.correct_answer between '1' and '4' then
+                case q.correct_answer::integer
+                    when 1 then q.answer_1 when 2 then q.answer_2
+                    when 3 then q.answer_3 when 4 then q.answer_4
+                end
+            when q.correct_answer = q.answer_1 then q.answer_1
+            when q.correct_answer = q.answer_2 then q.answer_2
+            when q.correct_answer = q.answer_3 then q.answer_3
+            when q.correct_answer = q.answer_4 then q.answer_4
+            else null
+        end
+      into v_question_id, v_theme_id, v_correct_index, v_correct_answer
       from public.question_bank q
      where q.id::text = p_question_id
        and q.active is true;
