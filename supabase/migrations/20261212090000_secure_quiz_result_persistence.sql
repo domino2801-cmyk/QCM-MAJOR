@@ -170,9 +170,9 @@ begin
     end if;
 
     if p_attempt_id is null
-       or p_theme not in ('all', '1', '2', '3', '4', '5', '6')
-       or p_feedback_mode not in ('exam', 'training')
-       or p_expected_total not in (10, 20, 30, 40, 50) then
+       or p_theme is null or p_theme not in ('all', '1', '2', '3', '4', '5', '6')
+       or p_feedback_mode is null or p_feedback_mode not in ('exam', 'training')
+       or p_expected_total is null or p_expected_total not in (10, 20, 30, 40, 50) then
         raise exception 'Invalid quiz result metadata' using errcode = '22023';
     end if;
 
@@ -291,6 +291,39 @@ $$;
 
 revoke all on function public.save_quiz_result(uuid, text, text, integer) from public, anon;
 grant execute on function public.save_quiz_result(uuid, text, text, integer) to authenticated;
+
+-- Lecture/création de la progression par le serveur uniquement.
+-- La réconciliation historique ne lit désormais que des résultats protégés.
+create or replace function public.get_user_progress()
+returns public.user_progress
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+    v_user_id uuid := auth.uid();
+    v_progress public.user_progress%rowtype;
+begin
+    if v_user_id is null then
+        raise exception 'Authentication required' using errcode = '42501';
+    end if;
+
+    insert into public.user_progress(user_id)
+    values (v_user_id)
+    on conflict (user_id) do nothing;
+
+    perform public.reconcile_user_progress_from_results();
+
+    select * into strict v_progress
+      from public.user_progress p
+     where p.user_id = v_user_id;
+
+    return v_progress;
+end;
+$;
+
+revoke all on function public.get_user_progress() from public, anon;
+grant execute on function public.get_user_progress() to authenticated;
 
 -- Les candidats gardent la lecture de leur historique, mais plus l'écriture/suppression directe.
 drop policy if exists "Users can create own quiz results" on public.quiz_results;
