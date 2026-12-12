@@ -6,8 +6,7 @@ on:
     paths:
       - "app.js"
       - "supabase/migrations/*secure_question_answer_feedback*.sql"
-      - "supabase/migrations/*secure_quiz_result_persistence.sql"
-      - "supabase/migrations/*restore_quiz_answer_feedback*.sql"
+      - "supabase/migrations/*secure_quiz_results_with_feedback*.sql"
       - "tests/server-side-question-grading.test.mjs"
       - "tests/server-side-result-persistence.test.mjs"
       - "tests/supabase-network.test.mjs"

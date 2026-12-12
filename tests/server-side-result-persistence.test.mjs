@@ -5,8 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const migration = readFileSync(path.join(root, "supabase/migrations/20261212090000_secure_quiz_result_persistence.sql"), "utf8");
-const feedbackMigration = readFileSync(path.join(root, "supabase/migrations/20261212111000_restore_quiz_answer_feedback.sql"), "utf8");
+const migration = readFileSync(path.join(root, "supabase/migrations/20261212120000_secure_quiz_results_with_feedback.sql"), "utf8");
+const feedbackMigration = migration;
 const app = readFileSync(path.join(root, "app.js"), "utf8");
 
 test("chaque réponse est vérifiée et enregistrée côté serveur dans une tentative immuable", () => {
@@ -26,7 +26,7 @@ test("chaque réponse est vérifiée et enregistrée côté serveur dans une ten
 
 test("le corrigé est transmis uniquement après le dépôt de la réponse", () => {
     assert.ok(feedbackMigration.includes("create or replace function public.grade_question_answer_feedback("));
-    assert.ok(!feedbackMigration.includes("drop function if exists public.grade_question_answer("));
+    assert.ok(migration.includes("drop function if exists public.grade_question_answer(text, integer)"));
     assert.ok(feedbackMigration.includes("public.grade_question_answer(p_question_id, p_selected_index, p_attempt_id)"));
     assert.match(feedbackMigration, /returns jsonb/i);
     assert.ok(feedbackMigration.includes("'correct_index', v_correct_index"));
