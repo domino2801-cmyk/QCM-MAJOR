@@ -206,7 +206,7 @@ test("la lecture des résultats QCM utilise les colonnes réellement présentes 
     assert.ok(!app.includes('loadRowsWithOptionalFeedbackMode(["user_id", "candidate_id"])'));
     assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'));
     assert.ok(html.includes('<meta name="apple-mobile-web-app-capable" content="yes">'));
-    assert.ok(html.includes("app.js?v=admin-cohorts-20261211-4"));
+    assert.ok(html.includes("app.js?v=quiz-feedback-20261212-1"));
 });
 
 
