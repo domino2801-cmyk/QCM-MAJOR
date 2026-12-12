@@ -6846,7 +6846,7 @@ async function bilanFinal(quizRunId = typeof currentQuizRunId === "number" ? cur
         setResultText(["stat-skipped"], quizEngine.stats.skipped);
         const progressionStatus = document.getElementById("result-progression");
         if (progressionStatus) progressionStatus.textContent = "";
-remove client progress write        const motivationElement = document.getElementById("result-motivation");
+        const motivationElement = document.getElementById("result-motivation");
         if (motivationElement) {
             const feedback = getRandomMotivationalPhrase(note);
             const title = motivationElement.querySelector(".result-motivation-title");
