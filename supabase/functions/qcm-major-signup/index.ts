@@ -326,9 +326,16 @@ Deno.serve(async (req: Request) => {
       }
       // Clear only the email-based rate-limit key after successful rollback.
       // Keep the IP-based limit in place to preserve abuse protection.
-      await client.from("qcm_major_signup_rate_limits")
+      const { error: rateLimitCleanupError } = await client
+        .from("qcm_major_signup_rate_limits")
         .delete()
         .eq("key_hash", emailHash);
+      if (rateLimitCleanupError) {
+        console.error("QCM signup rollback rate-limit cleanup failed", {
+          code: rateLimitCleanupError.code ?? null
+        });
+        return false;
+      }
       return true;
     };
 
