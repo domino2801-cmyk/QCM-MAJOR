@@ -1162,7 +1162,7 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
         && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3))) {
         throw new Error("La tentative, la question ou la réponse sélectionnée est invalide.");
     }
-    const isCorrect = await supabaseRestRequest("/rpc/grade_question_answer", {
+    const feedback = await supabaseRestRequest("/rpc/grade_question_answer", {
         method: "POST",
         accessToken,
         body: {
@@ -1171,10 +1171,17 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
             p_attempt_id: currentQuizAttemptId
         }
     });
-    if (typeof isCorrect !== "boolean") {
-        throw new Error("Le serveur n’a pas renvoyé un résultat de correction valide.");
+    if (!feedback || typeof feedback.is_correct !== "boolean"
+        || !Number.isInteger(feedback.correct_index)
+        || feedback.correct_index < 0 || feedback.correct_index > 3
+        || typeof feedback.correct_answer !== "string" || !feedback.correct_answer.trim()) {
+        throw new Error("Le serveur n’a pas transmis la correction de cette question.");
     }
-    return { correctIndex: null, isCorrect };
+    return {
+        correctIndex: feedback.correct_index,
+        correctAnswer: feedback.correct_answer,
+        isCorrect: feedback.is_correct
+    };
 }
 
 async function loadQuestionsFromSupabase(expectedAccessToken = null) {
@@ -6431,14 +6438,19 @@ async function expireQuiz(quizRunId) {
 
     while (quizEngine.index < quizEngine.questions.length) {
         const question = quizEngine.getCurrent();
+        let correction = null;
         try {
-            await gradeSupabaseQuestionAnswer(question.id, null);
+            correction = await gradeSupabaseQuestionAnswer(question.id, null);
         } catch (error) {
             // Le bilan local reste affichable ; la sauvegarde serveur refusera
             // toute tentative dont toutes les réponses ne sont pas vérifiées.
             console.warn("Enregistrement serveur d’une question passée impossible.", error);
         }
-        reviewItems.push({ type: "skipped", question: question.q });
+        reviewItems.push({
+            type: "skipped",
+            question: question.q,
+            correct: correction?.correctAnswer || question.r?.[correction?.correctIndex]
+        });
         quizEngine.answer(null, false);
     }
 
@@ -6659,7 +6671,7 @@ function afficherSituation(quizRunId = typeof currentQuizRunId === "number" ? cu
                     type: "wrong",
                     question: q.q,
                     selected: optionText,
-                    correct: answers[correction.correctIndex]
+                    correct: correction.correctAnswer || answers[correction.correctIndex]
                 });
             }
             const encore = quizEngine.answer(index, correction.isCorrect);
@@ -6709,7 +6721,7 @@ function afficherSituation(quizRunId = typeof currentQuizRunId === "number" ? cu
         reviewItems.push({
             type: "skipped",
             question: q.q,
-            correct: answers[correction.correctIndex]
+            correct: correction.correctAnswer || answers[correction.correctIndex]
         });
         const encore = quizEngine.answer(null, false);
         updateLivePoints();
