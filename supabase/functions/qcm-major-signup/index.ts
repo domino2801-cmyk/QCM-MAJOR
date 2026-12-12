@@ -143,38 +143,43 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Adresse e-mail invalide." }, 400, origin);
     }
 
-    const invalidPassword = passwordError(password);
-
-    if (invalidPassword) {
-      return response({ error: invalidPassword }, 400, origin);
-    }
-
-    if (
-      !name || name.length > 80 ||
-      !specialty || specialty.length > 60
-    ) {
-      return response({
-        error: "Les informations du profil sont incomplètes."
-      }, 400, origin);
-    }
-
-    if (!["BM4", "ODS", "EMIA"].includes(concours)) {
-      return response({ error: "Concours invalide." }, 400, origin);
-    }
-
-    if (
-      concours === "BM4" &&
-      (!Number.isInteger(annee) || annee! < 2000 || annee! > 2100)
-    ) {
-      return response({
-        error: "Année de session BM4 invalide."
-      }, 400, origin);
-    }
-
-    if (concours !== "BM4" && !voie) {
-      return response({
-        error: "La voie du concours est obligatoire."
-      }, 400, origin);
+    if (action === "signup") {
+      const invalidPassword = passwordError(password);
+  
+      if (invalidPassword) {
+        return response({ error: invalidPassword }, 400, origin);
+      }
+  
+      if (
+        !name || name.length > 80 ||
+        !specialty || specialty.length > 60
+      ) {
+        return response({
+          error: "Les informations du profil sont incomplètes."
+        }, 400, origin);
+      }
+  
+      if (!["BM4", "ODS", "EMIA"].includes(concours)) {
+        return response({ error: "Concours invalide." }, 400, origin);
+      }
+  
+      if (
+        concours === "BM4" &&
+        (!Number.isInteger(annee) || annee! < 2000 || annee! > 2100)
+      ) {
+        return response({
+          error: "Année de session BM4 invalide."
+        }, 400, origin);
+      }
+  
+      if (concours !== "BM4" && !voie) {
+        return response({
+          error: "La voie du concours est obligatoire."
+        }, 400, origin);
+      }
+  
+      } else if (action !== "resend_otp") {
+      return response({ error: "Action non reconnue." }, 400, origin);
     }
 
     stage = "initialisation_supabase";
