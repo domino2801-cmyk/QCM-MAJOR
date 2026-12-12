@@ -210,10 +210,11 @@ test("la correction transmet l’index choisi et reçoit l’index corrigé", as
     const context = {
         supabase: {},
         currentAuthenticatedAccount: { id: "candidate-1" },
+        currentQuizAttemptId: "550e8400-e29b-41d4-a716-446655440000",
         getStoredSupabaseSession: () => ({ access_token: "candidate-token" }),
         supabaseRestRequest: async (...args) => {
             calls.push(args);
-            return 2;
+            return false;
         },
         String,
         Number,
@@ -223,12 +224,13 @@ test("la correction transmet l’index choisi et reçoit l’index corrigé", as
 
     const result = await context.gradeSupabaseQuestionAnswer("42", 1);
 
-    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: 2, isCorrect: false });
+    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: null, isCorrect: false });
     assert.equal(calls[0][0], "/rpc/grade_question_answer");
     assert.equal(calls[0][1].method, "POST");
     assert.deepEqual(JSON.parse(JSON.stringify(calls[0][1].body)), {
         p_question_id: "42",
-        p_selected_index: 1
+        p_selected_index: 1,
+        p_attempt_id: "550e8400-e29b-41d4-a716-446655440000"
     });
 });
 
@@ -250,8 +252,9 @@ test("la correction serveur renvoie la bonne option quand une question est pass�
 
     const result = await context.gradeSupabaseQuestionAnswer("42", null);
 
-    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: 2, isCorrect: false });
+    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: null, isCorrect: false });
     assert.equal(calls[0][1].body.p_selected_index, null);
+    assert.equal(calls[0][1].body.p_attempt_id, "550e8400-e29b-41d4-a716-446655440000");
 });
 
 test("un chargement Supabase réussi utilise directement la banque distante sans copier la banque locale", async () => {
