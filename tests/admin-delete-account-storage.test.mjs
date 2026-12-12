@@ -16,8 +16,12 @@ function mockStorage({ pages = {}, removeError = null, listError = null } = {}) 
         async list(path, options) {
           calls.list.push({ bucket, path, options });
           if (listError) return { data: null, error: listError };
-          const key = `${bucket}/${path}/${options.offset}`;
-          return { data: pages[key] ?? [], error: null };
+          const key = `${bucket}/${path}/0`;
+          const entries = pages[key] ?? [];
+          return {
+            data: entries.slice(options.offset, options.offset + options.limit),
+            error: null
+          };
         },
         async remove(paths) {
           calls.remove.push({ bucket, paths });
@@ -144,4 +148,35 @@ test("rejects a bucket outside the explicit allowlist", async () => {
     /not allowlisted/
   );
   assert.equal(calls.list.length, 0);
+});
+
+test("preflights every bucket before deleting any object", async () => {
+  const { storage, calls } = mockStorage({
+    pages: {
+      [`anc-submissions/${USER_ID}/0`]: [
+        { name: "file.pdf", id: "file-1", metadata: { size: 1 } }
+      ]
+    },
+    listError: null
+  });
+  const originalFrom = storage.from.bind(storage);
+  storage.from = bucket => {
+    const client = originalFrom(bucket);
+    if (bucket === "candidate-fiches") {
+      return {
+        ...client,
+        async list(path, options) {
+          calls.list.push({ bucket, path, options });
+          return { data: null, error: { message: "listing denied" } };
+        }
+      };
+    }
+    return client;
+  };
+
+  await assert.rejects(
+    removeAccountStorageObjects(storage, USER_ID, ["anc-submissions", "candidate-fiches"]),
+    /Storage listing failed/
+  );
+  assert.equal(calls.remove.length, 0);
 });
