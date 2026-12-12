@@ -23,7 +23,7 @@ function json(request: Request, body: Record<string, unknown>, status = 200) {
 }
 
 function bearer(request: Request) {
-  return (request.headers.get("Authorization") || "").match(/^Bearer\\s+(.+)$/i)?.[1] || "";
+  return (request.headers.get("Authorization") || "").match(/^Bearer\s+(.+)$/i)?.[1] || "";
 }
 
 function validUserId(value: unknown): value is string {
