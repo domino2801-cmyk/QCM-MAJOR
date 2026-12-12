@@ -125,6 +125,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const email = String(body.email ?? "").trim().toLowerCase();
+    const action = String(body.action ?? "signup").trim().toLowerCase();
     const password = String(body.password ?? "");
     const name = String(body.name ?? "").trim();
     const specialty = String(body.specialty ?? "").trim();
@@ -187,6 +188,81 @@ Deno.serve(async (req: Request) => {
 
     const ip = (req.headers.get("x-forwarded-for") ?? "unknown")
       .split(",")[0].trim();
+
+    if (action === "resend_otp") {
+      stage = "renvoi_otp_anti_abus";
+      const emailHash = await sha256("email:" + email);
+      const ipHash = await sha256("ip:" + ip);
+      const consumeResendLimit = async (keyHash: string, limit: number) => {
+        let result;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          result = await client.rpc("qcm_major_consume_signup_limit", {
+            p_key_hash: keyHash,
+            p_limit: limit,
+            p_window_seconds: 900
+          });
+          if (!result.error || result.error.code !== "PGRST303" || attempt === 2) return result;
+          await new Promise(resolve => setTimeout(resolve, 150 * (attempt + 1)));
+        }
+        return result!;
+      };
+      const [emailLimit, ipLimit] = await Promise.all([
+        consumeResendLimit(emailHash, 3),
+        consumeResendLimit(ipHash, 12)
+      ]);
+      if (emailLimit.error || ipLimit.error) {
+        console.error("QCM OTP resend anti-abuse check failed", {
+          emailCode: emailLimit.error?.code ?? null,
+          ipCode: ipLimit.error?.code ?? null
+        });
+        return response({
+          error: "Le contrôle anti-abus est momentanément indisponible. Réessayez plus tard.",
+          code: "OTP_RESEND_RATE_LIMIT_ERROR"
+        }, 503, origin);
+      }
+      if (emailLimit.data !== true || ipLimit.data !== true) {
+        return response({
+          error: "Trop de demandes de code. Réessayez dans 15 minutes.",
+          code: "OTP_RESEND_RATE_LIMITED"
+        }, 429, origin);
+      }
+
+      stage = "renvoi_otp";
+      const resendResponse = await fetch(`${supabaseUrl}/auth/v1/resend`, {
+        method: "POST",
+        headers: {
+          "apikey": serviceKey,
+          "Authorization": "Bearer " + serviceKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ type: "signup", email })
+      });
+      if (!resendResponse.ok) {
+        const detail = await resendResponse.text().catch(() => "");
+        console.error("QCM OTP resend rejected", {
+          status: resendResponse.status,
+          detail: detail.slice(0, 250)
+        });
+        if (resendResponse.status === 429) {
+          return response({
+            error: "Le service e-mail impose un délai avant un nouvel envoi. Patientez quelques minutes.",
+            code: "OTP_RESEND_PROVIDER_RATE_LIMITED"
+          }, 429, origin);
+        }
+        return response({
+          error: "Le renvoi du code n’a pas abouti. Vérifiez la configuration d’envoi e-mail ou contactez le support.",
+          code: "OTP_RESEND_DELIVERY_ERROR"
+        }, 502, origin);
+      }
+      return response({
+        success: true,
+        message: "Demande de renvoi traitée."
+      }, 200, origin);
+    }
+
+    if (action !== "signup") {
+      return response({ error: "Action non reconnue." }, 400, origin);
+    }
 
     stage = "verification_anti_abus";
 
