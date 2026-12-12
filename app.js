@@ -19,6 +19,7 @@ import {
     STATUSES
 } from "./modules/candidate-report/index.js?v=admin-results-status-accordion-20261118";
 import { setupDoctrineAccess } from "./modules/doctrine-access/index.js?v=doctrine-one-time-handoff-20261127";
+import { deleteAdminAccount } from "./modules/admin-account-deletion/index.js";
 import {
     reportNotificationsEnabled,
     enableReportNotifications,
@@ -111,6 +112,7 @@ let adminEditorSnapshot = "";
 let adminEditorReturnScroll = 0;
 let adminRefreshPromise = null;
 let adminOperationPending = false;
+const pendingAccountStorageCleanupKey = "bm4-admin-pending-storage-cleanup";
 let adminDisabledControls = [];
 let adminEditingReportId = null;
 const adminDraftStorageKey = "bm4-admin-question-draft";
@@ -3098,6 +3100,51 @@ function getNameTrigram(name) {
     return (letters.slice(0, 3) || "???").toUpperCase();
 }
 
+async function runAdminAccountDeletion(userId, label, { email = "", account = null, retryOnly = false } = {}) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(userId || ""))) {
+        setAuthMessage("admin-data-status", "Identifiant du compte invalide. Actualisez la liste.");
+        return;
+    }
+    if (!retryOnly) {
+        const confirmed = await showConfirmOverlay({
+            title: "Suppression définitive du compte ?",
+            message: `Le compte Supabase de ${label} sera supprimé définitivement, ainsi que ses fichiers dans les espaces Storage autorisés. Cette action est irréversible.`,
+            okLabel: "Supprimer définitivement",
+            cancelLabel: "Annuler"
+        });
+        if (!confirmed) return;
+    }
+    setAdminOperationPending(true);
+    try {
+        const result = await deleteAdminAccount({
+            url: supabaseUrl, anonKey: supabaseAnonKey,
+            accessToken: getStoredSupabaseSession()?.access_token, userId
+        });
+        if (result.deleted !== true) throw new Error(result.error || "Suppression Auth non confirmée.");
+        let pending = [];
+        try { pending = JSON.parse(sessionStorage.getItem(pendingAccountStorageCleanupKey) || "[]"); } catch {}
+        pending = Array.isArray(pending) ? pending.filter(item => item.userId !== userId) : [];
+        if (result.storage_cleanup_complete !== true) {
+            pending.push({ userId, label });
+            sessionStorage.setItem(pendingAccountStorageCleanupKey, JSON.stringify(pending));
+            if (account && email) delete cachedAccounts[email];
+            renderAdminAccounts();
+            setAuthMessage("admin-data-status", "Compte Auth supprimé, mais nettoyage Storage incomplet. Relancez le nettoyage depuis le panneau affiché.");
+            return;
+        }
+        sessionStorage.setItem(pendingAccountStorageCleanupKey, JSON.stringify(pending));
+        if (account && email) delete cachedAccounts[email];
+        renderAdminAccounts();
+        setAuthMessage("admin-data-status", result.already_deleted
+            ? "Nettoyage Storage terminé pour ce compte déjà supprimé."
+            : "Compte supprimé définitivement. Nettoyage Storage terminé.");
+    } catch (error) {
+        setAuthMessage("admin-data-status", `Suppression impossible : ${error.message}`);
+    } finally {
+        setAdminOperationPending(false);
+    }
+}
+
 function renderAdminAccounts() {
     const accounts = getAccounts();
     const list = document.getElementById("admin-accounts-table");
@@ -3105,6 +3152,32 @@ function renderAdminAccounts() {
     if (!list) return;
     const search = document.getElementById("admin-accounts-search")?.value.trim().toLowerCase() || "";
     list.innerHTML = "";
+    let pendingCleanup = [];
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(pendingAccountStorageCleanupKey) || "[]");
+        pendingCleanup = Array.isArray(saved) ? saved.filter(item => item && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.userId)) : [];
+    } catch {}
+    if (pendingCleanup.length) {
+        const panel = document.createElement("section");
+        panel.className = "admin-account-card";
+        const heading = document.createElement("strong");
+        heading.innerText = "Nettoyages Storage à terminer";
+        panel.appendChild(heading);
+        pendingCleanup.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "admin-account-bottom-line";
+            const label = document.createElement("span");
+            label.innerText = item.label || item.userId;
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "admin-edit-btn";
+            retry.innerText = "Relancer le nettoyage";
+            retry.addEventListener("click", () => runAdminAccountDeletion(item.userId, item.label, { retryOnly: true }));
+            row.append(label, retry);
+            panel.appendChild(row);
+        });
+        list.appendChild(panel);
+    }
 
     const filteredAccounts = Object.entries(accounts)
         .filter(([email, account]) => {
@@ -3194,21 +3267,9 @@ function renderAdminAccounts() {
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.className = "admin-delete-btn";
-        deleteButton.innerText = "Retirer du cache";
-        deleteButton.addEventListener("click", async () => {
-            const confirmed = await showConfirmOverlay({
-                title: "Retirer du cache ?",
-                message: `Retirer ${account.name || email} du cache local ? Le compte Supabase ne sera pas supprimé.`,
-                okLabel: "OUI",
-                cancelLabel: "NON"
-            });
-            if (!confirmed) return;
-            delete accounts[email];
-            if (currentAuthenticatedAccount?.email === email) {
-                currentAuthenticatedAccount = null;
-            }
-            renderAdminAccounts();
-        });
+        deleteButton.innerText = "Supprimer définitivement";
+        deleteButton.disabled = !account.id || !statusKnown;
+        deleteButton.addEventListener("click", () => runAdminAccountDeletion(account.id, account.name || email, { email, account }));
 
         const blockButton = document.createElement("button");
         blockButton.type = "button";
