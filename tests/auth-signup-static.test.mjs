@@ -314,3 +314,14 @@ function extractNamedFunction(name, globals = {}) {
 function toPlainJson(value) {
     return JSON.parse(JSON.stringify(value));
 }
+
+
+test("signup rollback removes unconfirmed accounts when OTP delivery fails", () => {
+    const source = readFileSync(new URL("../supabase/functions/qcm-major-signup/index.ts", import.meta.url), "utf8");
+    assert.match(source, /rollbackUnconfirmedSignup/);
+    assert.match(source, /client\.auth\.admin\.deleteUser\(createdUserId, false\)/);
+    assert.match(source, /qcm_major_signup_rate_limits/);
+    assert.match(source, /SIGNUP_CLEANUP_REQUIRED/);
+    assert.match(source, /Le compte incomplet a été annulé/);
+    assert.match(source, /if \(mail\.ok\)/);
+});
