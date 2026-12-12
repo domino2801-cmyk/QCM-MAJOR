@@ -15,8 +15,6 @@ create table if not exists public.quiz_attempt_answers (
     question_id bigint not null,
     theme_id bigint,
     selected_index integer check (selected_index between 0 and 3),
-    correct_index integer not null check (correct_index between 0 and 3),
-    correct_answer text not null,
     is_correct boolean not null,
     answered_at timestamptz not null default now(),
     primary key (attempt_id, question_id)
@@ -36,7 +34,7 @@ create function public.grade_question_answer(
     p_selected_index integer,
     p_attempt_id uuid
 )
-returns jsonb
+returns boolean
 language plpgsql
 security definer
 set search_path = ''
@@ -46,12 +44,9 @@ declare
     v_question_id bigint;
     v_theme_id bigint;
     v_correct_index integer;
-    v_correct_answer text;
     v_claimed_question_id bigint;
     v_existing_selected integer;
     v_existing_correct boolean;
-    v_existing_correct_index integer;
-    v_existing_correct_answer text;
 begin
     if v_user_id is null then
         raise exception 'Authentication required' using errcode = '42501';
@@ -79,8 +74,8 @@ begin
     end if;
 
     -- Rend les retries réseau idempotents, sans permettre de changer une réponse déjà déposée.
-    select a.selected_index, a.is_correct, a.correct_index, a.correct_answer
-      into v_existing_selected, v_existing_correct, v_existing_correct_index, v_existing_correct_answer
+    select a.selected_index, a.is_correct
+      into v_existing_selected, v_existing_correct
       from public.quiz_attempt_answers a
      where a.attempt_id = p_attempt_id
        and a.user_id = v_user_id
@@ -90,7 +85,7 @@ begin
         if v_existing_selected is distinct from p_selected_index then
             raise exception 'ANSWER_ALREADY_RECORDED' using errcode = '23505';
         end if;
-        return jsonb_build_object('is_correct', v_existing_correct, 'correct_index', v_existing_correct_index, 'correct_answer', v_existing_correct_answer);
+        return v_existing_correct;
     end if;
 
     if exists (
@@ -102,35 +97,20 @@ begin
 
     select q.id, q.theme_id,
         case
-            when length(q.correct_answer) = 1 and q.correct_answer between '1' and '4' then q.correct_answer::integer - 1
             when q.correct_answer = q.answer_1 then 0
             when q.correct_answer = q.answer_2 then 1
             when q.correct_answer = q.answer_3 then 2
             when q.correct_answer = q.answer_4 then 3
-            else null
-        end,
-        case
-            when length(q.correct_answer) = 1 and q.correct_answer between '1' and '4' then
-                case q.correct_answer::integer
-                    when 1 then q.answer_1 when 2 then q.answer_2
-                    when 3 then q.answer_3 when 4 then q.answer_4
-                end
-            when q.correct_answer = q.answer_1 then q.answer_1
-            when q.correct_answer = q.answer_2 then q.answer_2
-            when q.correct_answer = q.answer_3 then q.answer_3
-            when q.correct_answer = q.answer_4 then q.answer_4
-            else null
+            when q.correct_answer ~ '^[1-4]$' then q.correct_answer::integer - 1
+            else 0
         end
-      into v_question_id, v_theme_id, v_correct_index, v_correct_answer
+      into v_question_id, v_theme_id, v_correct_index
       from public.question_bank q
      where q.id::text = p_question_id
        and q.active is true;
 
     if not found then
         raise exception 'Active question not found' using errcode = 'P0002';
-    end if;
-    if v_correct_index is null or v_correct_answer is null or btrim(v_correct_answer) = '' then
-        raise exception 'Question correction is missing or invalid' using errcode = '22023';
     end if;
 
     -- Limitation anti-extraction existante : une question par compte sur 24 h.
@@ -148,14 +128,13 @@ begin
     v_existing_correct := p_selected_index is not null and p_selected_index = v_correct_index;
 
     insert into public.quiz_attempt_answers (
-        attempt_id, user_id, question_id, theme_id, selected_index,
-        correct_index, correct_answer, is_correct
+        attempt_id, user_id, question_id, theme_id, selected_index, is_correct
     ) values (
-        p_attempt_id, v_user_id, v_question_id, v_theme_id, p_selected_index,
-        v_correct_index, v_correct_answer, v_existing_correct
+        p_attempt_id, v_user_id, v_question_id, v_theme_id, p_selected_index, v_existing_correct
     );
 
-    return jsonb_build_object('is_correct', v_existing_correct, 'correct_index', v_correct_index, 'correct_answer', v_correct_answer);
+    -- Le client ne reçoit que le booléen, jamais l'index de la bonne réponse.
+    return v_existing_correct;
 end;
 $$;
 
