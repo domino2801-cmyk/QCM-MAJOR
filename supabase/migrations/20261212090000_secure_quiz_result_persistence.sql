@@ -327,15 +327,15 @@ $$;
 revoke all on function public.get_user_progress() from public, anon;
 grant execute on function public.get_user_progress() to authenticated;
 
--- Les candidats gardent la lecture de leur historique, mais plus l'écriture/suppression directe.
+-- Les candidats gardent la lecture de leur historique. La suppression reste réservée aux administrateurs via la politique dédiée.
 drop policy if exists "Users can create own quiz results" on public.quiz_results;
 drop policy if exists "Users can insert own results" on public.quiz_results;
 drop policy if exists "Users can update own quiz results" on public.quiz_results;
 drop policy if exists "Users can delete own quiz results" on public.quiz_results;
 
 revoke all on table public.quiz_results from public, anon;
-revoke insert, update, delete on table public.quiz_results from authenticated;
-grant select on table public.quiz_results to authenticated;
+revoke insert, update on table public.quiz_results from authenticated;
+grant select, delete on table public.quiz_results to authenticated;
 
 -- La progression est lisible par son titulaire et par les guides autorisés,
 -- mais les champs de progression ne sont plus modifiables depuis le navigateur.
