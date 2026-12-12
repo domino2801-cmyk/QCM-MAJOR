@@ -25,15 +25,15 @@ test("chaque réponse est vérifiée et enregistrée côté serveur dans une ten
 });
 
 test("le corrigé est transmis uniquement après le dépôt de la réponse", () => {
-    assert.match(feedbackMigration, /add column if not exists correct_index integer/i);
-    assert.match(feedbackMigration, /add column if not exists correct_answer text/i);
-    assert.ok(feedbackMigration.includes("drop function if exists public.grade_question_answer("));
+    assert.match(feedbackMigration, /create or replace function public\\.grade_question_answer_feedback/i);
+    assert.doesNotMatch(feedbackMigration, /drop function if exists public\\.grade_question_answer\\(/i);
+    assert.match(feedbackMigration, /public\\.grade_question_answer\\(p_question_id, p_selected_index, p_attempt_id\\)/i);
     assert.match(feedbackMigration, /returns jsonb/i);
     assert.ok(feedbackMigration.includes("'correct_index', v_correct_index"));
     assert.ok(feedbackMigration.includes("'correct_answer', v_correct_answer"));
     assert.match(feedbackMigration, /QUESTION_COOLDOWN/);
     assert.match(feedbackMigration, /ANSWER_ALREADY_RECORDED/);
-    assert.ok(feedbackMigration.includes("alter table public.quiz_attempt_answers"));
+    assert.match(feedbackMigration, /grant execute on function public\\.grade_question_answer_feedback\\(text, integer, uuid\\) to authenticated/i);
 });
 test("le score final est recalculé depuis les réponses vérifiées, jamais depuis les compteurs du navigateur", () => {
     const saveFunction = migration.match(/create or replace function public\.save_quiz_result[\s\S]*?\$\$;/i)?.[0] || "";
@@ -73,6 +73,7 @@ test("le client conserve les bilans locaux mais ne publie que l'identifiant de t
     assert.doesNotMatch(app, /\/rpc\/record_user_progress/);
     assert.match(app, /currentQuizAttemptId = createRecordId\(\)/);
     assert.match(app, /await gradeSupabaseQuestionAnswer\(question\.id, null\)/);
+    assert.ok(app.includes("/rpc/grade_question_answer_feedback"));
     assert.ok(app.includes("feedback.correct_index"));
     assert.ok(app.includes("feedback.correct_answer"));
     assert.ok(app.includes("correct: correction.correctAnswer"));
