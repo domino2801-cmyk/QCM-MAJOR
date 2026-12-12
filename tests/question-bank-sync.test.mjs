@@ -240,6 +240,7 @@ test("une question passée est enregistrée côté serveur dans la même tentati
         supabase: {},
         currentAuthenticatedAccount: { id: "candidate-1" },
         currentQuizAttemptId: "550e8400-e29b-41d4-a716-446655440000",
+        currentQuizAttemptId: "550e8400-e29b-41d4-a716-446655440000",
         getStoredSupabaseSession: () => ({ access_token: "candidate-token" }),
         supabaseRestRequest: async (...args) => {
             calls.push(args);
