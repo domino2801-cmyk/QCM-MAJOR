@@ -27,13 +27,13 @@ test("chaque réponse est vérifiée et enregistrée côté serveur dans une ten
 test("le corrigé est transmis uniquement après le dépôt de la réponse", () => {
     assert.match(feedbackMigration, /add column if not exists correct_index integer/i);
     assert.match(feedbackMigration, /add column if not exists correct_answer text/i);
-    assert.match(feedbackMigration, /drop function if exists public\\.grade_question_answer/i);
+    assert.ok(feedbackMigration.includes("drop function if exists public.grade_question_answer("));
     assert.match(feedbackMigration, /returns jsonb/i);
     assert.ok(feedbackMigration.includes("'correct_index', v_correct_index"));
     assert.ok(feedbackMigration.includes("'correct_answer', v_correct_answer"));
     assert.match(feedbackMigration, /QUESTION_COOLDOWN/);
     assert.match(feedbackMigration, /ANSWER_ALREADY_RECORDED/);
-    assert.match(feedbackMigration, /alter table public\\.quiz_attempt_answers/i);
+    assert.ok(feedbackMigration.includes("alter table public.quiz_attempt_answers"));
 });
 test("le score final est recalculé depuis les réponses vérifiées, jamais depuis les compteurs du navigateur", () => {
     const saveFunction = migration.match(/create or replace function public\.save_quiz_result[\s\S]*?\$\$;/i)?.[0] || "";
