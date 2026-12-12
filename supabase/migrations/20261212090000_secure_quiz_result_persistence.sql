@@ -334,8 +334,8 @@ drop policy if exists "Users can update own quiz results" on public.quiz_results
 drop policy if exists "Users can delete own quiz results" on public.quiz_results;
 
 revoke all on table public.quiz_results from public, anon;
-revoke insert, update on table public.quiz_results from authenticated;
-grant select, delete on table public.quiz_results to authenticated;
+revoke insert, update, delete on table public.quiz_results from authenticated;
+grant select on table public.quiz_results to authenticated;
 
 -- La progression est lisible par son titulaire et par les guides autorisés,
 -- mais les champs de progression ne sont plus modifiables depuis le navigateur.
