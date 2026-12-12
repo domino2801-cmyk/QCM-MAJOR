@@ -48,7 +48,7 @@ test("la correction renvoie uniquement l’index de la bonne option, même pour 
     assert.match(correctionMigration, /p_selected_index is not null[\s\S]*?p_selected_index < 0 or p_selected_index > 3/i);
     assert.match(correctionMigration, /return correct_index/i);
     assert.match(correctionMigration, /grant execute on function public\.grade_question_answer\(text, integer\) to authenticated/i);
-    assert.ok(app.includes("const feedback = await supabaseRestRequest"));
+    assert.ok(app.includes("feedback = await supabaseRestRequest"));
 });
 
 test("les corrigés ne sont plus inclus dans le JavaScript envoyé aux candidats", () => {
