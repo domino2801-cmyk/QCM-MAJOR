@@ -243,7 +243,7 @@ test("une question passée reçoit aussi son corrigé dans la même tentative", 
         getStoredSupabaseSession: () => ({ access_token: "candidate-token" }),
         supabaseRestRequest: async (...args) => {
             calls.push(args);
-            return false;
+            return { is_correct: false, correct_index: 2, correct_answer: "C" };
         },
         String,
         Number,
@@ -253,7 +253,7 @@ test("une question passée reçoit aussi son corrigé dans la même tentative", 
 
     const result = await context.gradeSupabaseQuestionAnswer("42", null);
 
-    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: null, isCorrect: false });
+    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: 2, correctAnswer: "C", isCorrect: false });
     assert.equal(calls[0][1].body.p_selected_index, null);
     assert.equal(calls[0][1].body.p_attempt_id, "550e8400-e29b-41d4-a716-446655440000");
 });
