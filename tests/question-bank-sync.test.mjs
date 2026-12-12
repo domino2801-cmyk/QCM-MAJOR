@@ -205,7 +205,7 @@ test("l’administration obtient les corrigés uniquement par RPC paginée", asy
     assert.equal(result.questions[0].correct, 2);
 });
 
-test("la correction enregistre une réponse liée à la tentative et ne renvoie qu’un booléen", async () => {
+test("la correction renvoie le corrigé uniquement après l’enregistrement de la réponse", async () => {
     const calls = [];
     const context = {
         supabase: {},
@@ -214,7 +214,7 @@ test("la correction enregistre une réponse liée à la tentative et ne renvoie 
         getStoredSupabaseSession: () => ({ access_token: "candidate-token" }),
         supabaseRestRequest: async (...args) => {
             calls.push(args);
-            return false;
+            return { is_correct: false, correct_index: 2, correct_answer: "C" };
         },
         String,
         Number,
@@ -224,7 +224,7 @@ test("la correction enregistre une réponse liée à la tentative et ne renvoie 
 
     const result = await context.gradeSupabaseQuestionAnswer("42", 1);
 
-    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: null, isCorrect: false });
+    assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: 2, correctAnswer: "C", isCorrect: false });
     assert.equal(calls[0][0], "/rpc/grade_question_answer");
     assert.equal(calls[0][1].method, "POST");
     assert.deepEqual(JSON.parse(JSON.stringify(calls[0][1].body)), {
@@ -234,7 +234,7 @@ test("la correction enregistre une réponse liée à la tentative et ne renvoie 
     });
 });
 
-test("une question passée est enregistrée côté serveur dans la même tentative", async () => {
+test("une question passée reçoit aussi son corrigé dans la même tentative", async () => {
     const calls = [];
     const context = {
         supabase: {},
