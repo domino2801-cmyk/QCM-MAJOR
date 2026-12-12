@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   ACCOUNT_STORAGE_BUCKETS,
   collectAccountStoragePaths,
@@ -179,4 +180,28 @@ test("preflights every bucket before deleting any object", async () => {
     /Storage listing failed/
   );
   assert.equal(calls.remove.length, 0);
+});
+
+test("Edge Function keeps admin gates and only cleans Storage after Auth deletion", () => {
+  const source = readFileSync(
+    new URL("../supabase/functions/admin-delete-account/index.ts", import.meta.url),
+    "utf8"
+  );
+  const callerCheck = source.indexOf("callerClient.auth.getUser(token)");
+  const adminCheck = source.indexOf('callerClient.rpc("doctrine_is_admin")');
+  const selfDeleteCheck = source.indexOf("caller.id === targetId");
+  const authDelete = source.indexOf("adminClient.auth.admin.deleteUser(targetId, false)");
+  const storageCleanup = source.indexOf("removeAccountStorageObjects(adminClient.storage, targetId)");
+
+  assert.ok(callerCheck >= 0);
+  assert.ok(adminCheck > callerCheck);
+  assert.ok(selfDeleteCheck > callerCheck);
+  assert.ok(authDelete > adminCheck);
+  assert.ok(storageCleanup > authDelete);
+  assert.match(source, /targetRole === "admin"/);
+  assert.match(source, /already_deleted: alreadyDeleted/);
+  assert.match(source, /storage_cleanup_complete: false/);
+  assert.match(source, /storage_cleanup_complete: true/);
+  assert.doesNotMatch(source, /from\(["']storage\.objects["']\)\.delete/);
+  assert.doesNotMatch(source, /from\(["']auth\.users["']\)\.delete/);
 });
