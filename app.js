@@ -3198,14 +3198,15 @@ function renderAdminAccounts() {
             return secondTimestamp - firstTimestamp;
         });
     const ogAccounts = filteredAccounts.filter(([, account]) => account.specialty === "OG");
-    const nonOgAccounts = filteredAccounts.filter(([, account]) => account.specialty !== "OG");
-    const odsAccounts = nonOgAccounts.filter(([, account]) => String(account.concours || "BM4").trim().toUpperCase() === "ODS");
-    const emiaAccounts = nonOgAccounts.filter(([, account]) => String(account.concours || "BM4").trim().toUpperCase() === "EMIA");
-    const bm4Accounts = nonOgAccounts.filter(([, account]) => !["ODS", "EMIA"].includes(String(account.concours || "BM4").trim().toUpperCase()));
-    const visibleBm4Accounts = getAdminListPage("accounts", bm4Accounts, search);
+    const candidateAccounts2027 = filteredAccounts.filter(([, account]) => {
+        if (account.specialty === "OG") return false;
+        const createdAt = Date.parse(account.createdAt || "");
+        return Number.isFinite(createdAt) && new Date(createdAt).getFullYear() === 2027;
+    });
+    const visibleCandidateAccounts2027 = getAdminListPage("accounts", candidateAccounts2027, `2027:${search}`);
     const accountsCount = document.getElementById("admin-accounts-count");
     if (accountsCount) {
-        const visibleCount = ogAccounts.length + odsAccounts.length + emiaAccounts.length + visibleBm4Accounts.length;
+        const visibleCount = ogAccounts.length + visibleCandidateAccounts2027.length;
         accountsCount.innerText = filteredAccounts.length
             ? `${visibleCount} / ${filteredAccounts.length} compte(s)`
             : "";
@@ -3215,7 +3216,7 @@ function renderAdminAccounts() {
         const accordion = document.createElement("details");
         accordion.className = className;
         const summary = document.createElement("summary");
-        summary.innerText = `${label} (${entries.length})`;
+        summary.innerText = `${label} — ${entries.length} candidat(s)`;
         const cards = document.createElement("div");
         cards.className = "admin-accounts-cards-wrapper";
         accordion.append(summary, cards);
@@ -3224,11 +3225,9 @@ function renderAdminAccounts() {
     };
 
     const ogAccountCards = createAccountGroup("Comptes OG", ogAccounts, "admin-og-accounts-accordion");
-    const bm4AccountCards = createAccountGroup("Candidats BM4", visibleBm4Accounts, "admin-cohort-accordion admin-bm4-accounts");
-    const odsAccountCards = createAccountGroup("Candidats ODS", odsAccounts, "admin-cohort-accordion admin-ods-accounts");
-    const emiaAccountCards = createAccountGroup("Candidats EMIA", emiaAccounts, "admin-cohort-accordion admin-emia-accounts");
+    const candidate2027Cards = createAccountGroup("TOTAL CANDIDATS 2027", visibleCandidateAccounts2027, "admin-cohort-accordion admin-candidates-2027");
 
-    [...ogAccounts, ...visibleBm4Accounts, ...odsAccounts, ...emiaAccounts].forEach(([email, account]) => {
+    [...ogAccounts, ...visibleCandidateAccounts2027].forEach(([email, account]) => {
         const statusKnown = adminBlockedAccountsLoaded && Boolean(account.id);
         const card = document.createElement("div");
         card.className = "admin-account-card";
@@ -3382,11 +3381,7 @@ function renderAdminAccounts() {
         bottomLine.append(actionsAccordion, statusBadge);
         
         card.append(topLine, emailSpan, bottomLine);
-        const concours = String(account.concours || "BM4").trim().toUpperCase();
-        const target = account.specialty === "OG" ? ogAccountCards
-            : concours === "ODS" ? odsAccountCards
-            : concours === "EMIA" ? emiaAccountCards
-            : bm4AccountCards;
+        const target = account.specialty === "OG" ? ogAccountCards : candidate2027Cards;
         (target || list).appendChild(card);
     });
 
