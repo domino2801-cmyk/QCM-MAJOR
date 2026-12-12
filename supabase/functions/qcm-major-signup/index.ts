@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendKey = Deno.env.get("RESEND_API_KEY");
 
-    if (!supabaseUrl || !serviceKey || !resendKey) {
+    if (!supabaseUrl || !serviceKey) {
       console.error("QCM signup configuration incomplete", {
         supabaseUrl: !!supabaseUrl,
         serviceKey: !!serviceKey,
@@ -126,6 +126,14 @@ Deno.serve(async (req: Request) => {
 
     const email = String(body.email ?? "").trim().toLowerCase();
     const action = String(body.action ?? "signup").trim().toLowerCase();
+
+    if (action === "signup" && !resendKey) {
+      return response({
+        error: "Configuration du service d’envoi e-mail incomplète.",
+        code: "SIGNUP_CONFIGURATION_ERROR",
+        stage
+      }, 500, origin);
+    }
     const password = String(body.password ?? "");
     const name = String(body.name ?? "").trim();
     const specialty = String(body.specialty ?? "").trim();
