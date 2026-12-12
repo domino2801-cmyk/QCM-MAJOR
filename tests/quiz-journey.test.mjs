@@ -57,6 +57,7 @@ function createStartHarness({ theme, mode, maxQuestions, historyByEmail = {} }) 
         supabase: {},
         questionSourceReady: true,
         getStoredSupabaseSession: () => ({ access_token: "candidate-token" }),
+        createRecordId: () => "550e8400-e29b-41d4-a716-446655440000",
         setConnectionStatus: message => {
             if (message) calls.push(["connectionStatus", message]);
         },
