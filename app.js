@@ -1162,15 +1162,30 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
         && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3))) {
         throw new Error("La tentative, la question ou la réponse sélectionnée est invalide.");
     }
-    const feedback = await supabaseRestRequest("/rpc/grade_question_answer", {
-        method: "POST",
-        accessToken,
-        body: {
-            p_question_id: String(questionId),
-            p_selected_index: selectedIndex,
-            p_attempt_id: currentQuizAttemptId
+    const payload = {
+        p_question_id: String(questionId),
+        p_selected_index: selectedIndex,
+        p_attempt_id: currentQuizAttemptId
+    };
+    let feedback;
+    try {
+        feedback = await supabaseRestRequest("/rpc/grade_question_answer_feedback", {
+            method: "POST", accessToken, body: payload
+        });
+    } catch (error) {
+        const message = String(error?.message || error || "");
+        const feedbackRpcUnavailable = /PGRST202|could not find the function|schema cache|HTTP 404/i.test(message);
+        if (!feedbackRpcUnavailable) throw error;
+
+        // Déploiement progressif sans interruption : l'ancienne RPC continue de valider la réponse.
+        const isCorrect = await supabaseRestRequest("/rpc/grade_question_answer", {
+            method: "POST", accessToken, body: payload
+        });
+        if (typeof isCorrect !== "boolean") {
+            throw new Error("Le serveur n’a pas renvoyé un résultat de correction valide.");
         }
-    });
+        return { correctIndex: null, correctAnswer: null, isCorrect };
+    }
     if (!feedback || typeof feedback.is_correct !== "boolean"
         || !Number.isInteger(feedback.correct_index)
         || feedback.correct_index < 0 || feedback.correct_index > 3
@@ -1183,7 +1198,6 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
         isCorrect: feedback.is_correct
     };
 }
-
 async function loadQuestionsFromSupabase(expectedAccessToken = null) {
     if (!supabase) return false;
 
