@@ -282,6 +282,8 @@ test("la nouvelle RPC de corrigé absente ne bloque pas les candidats pendant le
 
     assert.deepEqual(JSON.parse(JSON.stringify(result)), { correctIndex: null, correctAnswer: null, isCorrect: false });
     assert.deepEqual(calls.map(call => call[0]), ["/rpc/grade_question_answer_feedback", "/rpc/grade_question_answer"]);
+    assert.deepEqual(Object.keys(calls[1][1].body).sort(), ["p_question_id", "p_selected_index"]);
+    assert.equal(calls[1][1].body.p_selected_index, 1);
 });
 test("un chargement Supabase réussi utilise directement la banque distante sans copier la banque locale", async () => {
     const remoteQuestions = [{ id: "1", themeId: "0", q: "Distante", r: ["A", "B", "C", "D"], correct: 0 }];
