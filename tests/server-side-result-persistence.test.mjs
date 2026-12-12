@@ -19,6 +19,10 @@ test("chaque réponse est vérifiée et enregistrée côté serveur dans une ten
     assert.match(migration, /p_question_id text,[\s\S]*?p_selected_index integer,[\s\S]*?p_attempt_id uuid/);
     assert.match(migration, /security definer[\s\S]*?set search_path = ''/i);
     assert.match(migration, /insert into public\.quiz_attempt_answers/i);
+    assert.match(migration, /correct_index integer not null/i);
+    assert.match(migration, /correct_answer text not null/i);
+    assert.match(migration, /returns jsonb/i);
+    assert.match(migration, /'is_correct'[\\s\\S]*?'correct_index'[\\s\\S]*?'correct_answer'/i);
     assert.match(migration, /QUESTION_COOLDOWN/);
     assert.match(migration, /ANSWER_ALREADY_RECORDED/);
 });
@@ -61,5 +65,8 @@ test("le client conserve les bilans locaux mais ne publie que l'identifiant de t
     assert.doesNotMatch(app, /\/rpc\/record_user_progress/);
     assert.match(app, /currentQuizAttemptId = createRecordId\(\)/);
     assert.match(app, /await gradeSupabaseQuestionAnswer\(question\.id, null\)/);
+    assert.match(app, /feedback\\.correct_index/);
+    assert.match(app, /feedback\\.correct_answer/);
+    assert.match(app, /correct: correction\\.correctAnswer/);
     assert.match(app, /Résultat en attente de validation serveur/);
 });
