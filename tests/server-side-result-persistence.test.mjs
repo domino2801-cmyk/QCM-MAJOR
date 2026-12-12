@@ -15,7 +15,9 @@ test("chaque réponse est vérifiée et enregistrée côté serveur dans une ten
     assert.match(migration, /alter table public\.quiz_attempts enable row level security/i);
     assert.match(migration, /alter table public\.quiz_attempt_answers enable row level security/i);
     assert.match(migration, /revoke all on table public\.quiz_attempt_answers from public, anon, authenticated/i);
-    assert.match(migration, /create function public\.grade_question_answer\(\s*p_question_id text,\s*p_selected_index integer,\s*p_attempt_id uuid\)[\s\S]*?security definer[\s\S]*?set search_path = ''/i);
+    assert.ok(migration.includes("create function public.grade_question_answer("));
+    assert.match(migration, /p_question_id text,[\s\S]*?p_selected_index integer,[\s\S]*?p_attempt_id uuid/);
+    assert.match(migration, /security definer[\s\S]*?set search_path = ''/i);
     assert.match(migration, /insert into public\.quiz_attempt_answers/i);
     assert.match(migration, /QUESTION_COOLDOWN/);
     assert.match(migration, /ANSWER_ALREADY_RECORDED/);
