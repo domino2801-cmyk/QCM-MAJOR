@@ -5,8 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const migration = readFileSync(path.join(root, "supabase/migrations/20261212090000_secure_quiz_result_persistence.sql"), "utf8");
-const feedbackMigration = readFileSync(path.join(root, "supabase/migrations/20261212111000_restore_quiz_answer_feedback.sql"), "utf8");
+const migration = readFileSync(path.join(root, "supabase/migrations/20261212120000_secure_quiz_results_with_feedback.sql"), "utf8");
+const feedbackMigration = migration;
 const app = readFileSync(path.join(root, "app.js"), "utf8");
 
 test("chaque réponse est vérifiée et enregistrée côté serveur dans une tentative immuable", () => {
