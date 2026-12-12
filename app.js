@@ -1331,8 +1331,13 @@ async function flushPendingResultSync() {
 async function loadResultsFromSupabase({ throwOnError = false } = {}) {
     if (!supabase) return false;
 
+    const accessToken = getStoredSupabaseSession()?.access_token;
+    if (!accessToken) {
+        if (throwOnError) throw new Error("Connectez-vous pour charger les résultats.");
+        return null;
+    }
+
     try {
-        const accessToken = getStoredSupabaseSession()?.access_token;
         const loadRows = async (candidateColumns, includeFeedbackMode = true) => {
             const rows = [];
             const paginated = isAdminSession(getStoredSupabaseSession());
@@ -1396,6 +1401,7 @@ async function loadResultsFromSupabase({ throwOnError = false } = {}) {
         await flushPendingResultSync();
         return true;
     } catch (error) {
+        console.warn("Chargement des résultats depuis Supabase impossible.", error);
         if (!throwOnError) return false;
         const syncError = new Error(`Lecture des résultats impossible : ${error?.message || "Supabase a refusé la lecture."}`);
         syncError.cause = error;
@@ -5642,8 +5648,8 @@ async function initializeApp() {
         }
         await loadPublicGlobalRanking();
         const loadedResultsFromSupabase = await loadResultsFromSupabase();
-        if (!loadedResultsFromSupabase && supabase) {
-            setConnectionStatus("Mode hors connexion : résultats locaux utilisés.");
+        if (loadedResultsFromSupabase === false && supabase) {
+            setConnectionStatus("Synchronisation des résultats indisponible : résultats locaux affichés.");
         }
         updateThemeQuestionCounts();
         renderGlobalRanking(getResults());
