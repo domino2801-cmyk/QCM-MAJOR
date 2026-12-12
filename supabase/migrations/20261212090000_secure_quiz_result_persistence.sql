@@ -331,7 +331,8 @@ drop policy if exists "Users can insert own results" on public.quiz_results;
 drop policy if exists "Users can update own quiz results" on public.quiz_results;
 drop policy if exists "Users can delete own quiz results" on public.quiz_results;
 
-revoke insert, update on table public.quiz_results from public, anon, authenticated;
+revoke all on table public.quiz_results from public, anon;
+revoke insert, update on table public.quiz_results from authenticated;
 grant select, delete on table public.quiz_results to authenticated;
 
 -- La progression est lisible par son titulaire et par les guides autorisés,
@@ -341,7 +342,8 @@ drop policy if exists "Users can update own progress" on public.user_progress;
 drop policy if exists "Créer sa progression" on public.user_progress;
 drop policy if exists "Modifier sa progression" on public.user_progress;
 
-revoke insert, update, delete on table public.user_progress from public, anon, authenticated;
+revoke all on table public.user_progress from public, anon;
+revoke insert, update, delete on table public.user_progress from authenticated;
 grant select on table public.user_progress to authenticated;
 
 revoke all on function public.record_user_progress(integer, integer) from public, anon, authenticated;
