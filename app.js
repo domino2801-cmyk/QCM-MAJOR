@@ -1162,7 +1162,6 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
         && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3))) {
         throw new Error("La tentative, la question ou la réponse sélectionnée est invalide.");
     }
-
     const isCorrect = await supabaseRestRequest("/rpc/grade_question_answer", {
         method: "POST",
         accessToken,
@@ -1298,9 +1297,128 @@ async function flushPendingResultSync() {
         )));
         pendingResultSync.upserts = pendingResultSync.upserts.filter(id => !syncedIds.has(id));
     }
-
     persistPendingResultSync();
 }
+
+async function loadResultsFromSupabase({ throwOnError = false } = {}) {
+    if (!supabase) return false;
+
+    try {
+        const accessToken = getStoredSupabaseSession()?.access_token;
+        const loadRows = async (candidateColumns, includeFeedbackMode = true) => {
+            const rows = [];
+            const paginated = isAdminSession(getStoredSupabaseSession());
+            for (let offset = 0; ; offset += 250) {
+                const selectedColumns = `id,${candidateColumns.join(",")},email,name,theme,${includeFeedbackMode ? "feedback_mode," : ""}score,correct,wrong,skipped,total,created_at`;
+                const page = await supabaseRestRequest(
+                    `/quiz_results?select=${selectedColumns}&order=created_at.desc${paginated ? `,id.desc&limit=250&offset=${offset}` : ""}`,
+                    { accessToken }
+                );
+                if (!Array.isArray(page)) throw new Error("Réponse des résultats invalide.");
+                rows.push(...page);
+                if (!paginated || page.length < 250) return rows;
+            }
+        };
+        const loadRowsWithOptionalFeedbackMode = async candidateColumns => {
+            try {
+                return await loadRows(candidateColumns);
+            } catch (error) {
+                if (!isMissingFeedbackModeColumn(error)) throw error;
+                return loadRows(candidateColumns, false);
+            }
+        };
+        // Le schéma actif de quiz_results utilise user_id (candidate_id
+        // n'existe pas dans cette base). Ne pas demander une colonne absente :
+        // PostgREST renvoie sinon HTTP 400 à chaque chargement.
+        const data = await loadRowsWithOptionalFeedbackMode(["user_id"]);
+        if (!Array.isArray(data)) return false;
+        const cachedResults = new Map(getResults().map(result => [result.id, result]));
+        const remoteResults = data
+            .map(row => {
+                const result = normalizeResultRecord(row);
+                if (!result) return null;
+                const cached = cachedResults.get(result.id);
+                const hasFeedbackMode = row.feedback_mode === "exam" || row.feedback_mode === "training";
+                return {
+                    ...result,
+                    ...(!hasFeedbackMode && cached ? { feedbackMode: cached.feedbackMode } : {}),
+                    synced: true
+                };
+            })
+            .filter(Boolean);
+        const pendingDeleteIds = new Set(pendingResultSync.deletes);
+        const pendingUpsertIds = new Set(pendingResultSync.upserts);
+        const mergedById = new Map();
+        remoteResults.forEach(result => {
+            if (!pendingDeleteIds.has(result.id)) {
+                mergedById.set(result.id, result);
+            }
+        });
+        getResults()
+            .filter(result => pendingUpsertIds.has(result.id))
+            .forEach(result => {
+                if (!pendingDeleteIds.has(result.id)) {
+                    mergedById.set(result.id, { ...result, synced: false });
+                }
+            });
+        if (getStoredSupabaseSession()?.access_token !== accessToken) {
+            throw new Error("La session a changé pendant le chargement des résultats.");
+        }
+        setResults([...mergedById.values()]);
+        await flushPendingResultSync();
+        return true;
+    } catch (error) {
+        if (!throwOnError) return false;
+        const syncError = new Error(`Lecture des résultats impossible : ${error?.message || "Supabase a refusé la lecture."}`);
+        syncError.cause = error;
+        throw syncError;
+    }
+}
+
+async function loadPublicGlobalRanking({ throwOnError = false } = {}) {
+    if (!supabase) {
+        publicRankingState = "error";
+        return false;
+    }
+
+    try {
+        const data = await supabaseRestRequest(
+            "/rpc/get_public_global_campaign_top3",
+            { method: "POST" }
+        );
+        if (!Array.isArray(data) || data.length > 3 || data.some(row =>
+            !row || typeof row.display_name !== "string"
+            || typeof row.score !== "number" || !Number.isFinite(row.score)
+            || (row.created_at !== null && !Number.isFinite(Date.parse(row.created_at)))
+        )) throw new Error("Réponse du Top 3 public invalide.");
+        setPublicGlobalRanking(data);
+        publicRankingState = "ready";
+        return true;
+    } catch (error) {
+        publicRankingState = "error";
+        console.warn("Chargement du Top 3 public indisponible.", error);
+        if (!throwOnError) return false;
+        const rankingError = new Error(`Lecture du Top 3 public impossible : ${error?.message || "Supabase a refusé la lecture."}`);
+        rankingError.cause = error;
+        throw rankingError;
+    }
+}
+
+async function refreshPublicGlobalRanking({ clearOnError = false } = {}) {
+    try {
+        const loaded = await loadPublicGlobalRanking({ throwOnError: true });
+        if (!loaded && clearOnError) {
+            setPublicGlobalRanking([]);
+        }
+        return loaded;
+    } catch {
+        if (clearOnError) {
+            setPublicGlobalRanking([]);
+        }
+        return false;
+    }
+}
+
 function refreshVisibleLoginGlobalRanking() {
     if (!hasSupabaseAuth() || publicRankingRefreshPromise) return publicRankingRefreshPromise;
 
@@ -1323,9 +1441,7 @@ async function saveResult(result) {
     const nextResults = [normalizedResult, ...getResults().filter(item => item.id !== normalizedResult.id)];
     setResults(nextResults);
     queueResultUpsert(normalizedResult);
-
     if (!supabase) return false;
-
     try {
         await flushPendingResultSync();
     } catch {
@@ -6322,10 +6438,7 @@ async function expireQuiz(quizRunId) {
             // toute tentative dont toutes les réponses ne sont pas vérifiées.
             console.warn("Enregistrement serveur d’une question passée impossible.", error);
         }
-        reviewItems.push({
-            type: "skipped",
-            question: question.q
-        });
+        reviewItems.push({ type: "skipped", question: question.q });
         quizEngine.answer(null, false);
     }
 
