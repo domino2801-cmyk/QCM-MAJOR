@@ -301,7 +301,7 @@ returns public.user_progress
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
     v_user_id uuid := auth.uid();
     v_progress public.user_progress%rowtype;
@@ -322,7 +322,7 @@ begin
 
     return v_progress;
 end;
-$;
+$$;
 
 revoke all on function public.get_user_progress() from public, anon;
 grant execute on function public.get_user_progress() to authenticated;
