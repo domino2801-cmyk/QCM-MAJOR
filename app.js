@@ -352,20 +352,18 @@ function afficherProgression(maximum) {
 async function chargerProgression(userId) {
     afficherProgression(10);
     const accessToken = getStoredSupabaseSession()?.access_token;
-    if (!accessToken || !userId) throw new Error("Session candidat indisponible.");
-    await supabaseRestRequest("/user_progress?on_conflict=user_id", {
-        method: "POST", accessToken, prefer: "resolution=ignore-duplicates",
-        body: [{ user_id: userId }]
-    });
-    await supabaseRestRequest("/rpc/reconcile_user_progress_from_results", {
+    if (!accessToken || !userId || currentAuthenticatedAccount?.id !== userId) {
+        throw new Error("Session candidat indisponible.");
+    }
+    const progress = await supabaseRestRequest("/rpc/get_user_progress", {
         method: "POST", accessToken, body: {}
     });
-    const rows = await supabaseRestRequest(`/user_progress?user_id=eq.${encodeURIComponent(userId)}&select=max_unlocked_questions`, { accessToken });
-    if (!Array.isArray(rows) || rows.length !== 1 || ![10, 20, 30, 40, 50].includes(rows[0].max_unlocked_questions)) {
+    const value = Array.isArray(progress) ? progress[0] : progress;
+    if (!value || ![10, 20, 30, 40, 50].includes(value.max_unlocked_questions)) {
         throw new Error("Progression introuvable ou invalide.");
     }
     if (currentAuthenticatedAccount?.id !== userId) return;
-    afficherProgression(rows[0].max_unlocked_questions);
+    afficherProgression(value.max_unlocked_questions);
     try { localStorage.setItem(`max_unlocked_questions:${userId}`, String(progressionMaximum)); }
     catch (error) { console.warn("Stockage local de la progression indisponible.", error); }
 }
@@ -377,10 +375,9 @@ async function verifierProgression(scoreObtenu, nbQuestions, userId) {
     }
     const accessToken = getStoredSupabaseSession()?.access_token;
     if (!accessToken) throw new Error("Session candidat indisponible.");
-    const progress = await supabaseRestRequest(
-        `/user_progress?select=max_unlocked_questions&user_id=eq.${encodeURIComponent(userId)}`,
-        { method: "GET", accessToken }
-    );
+    const progress = await supabaseRestRequest("/rpc/get_user_progress", {
+        method: "POST", accessToken, body: {}
+    });
     const value = Array.isArray(progress) ? progress[0] : progress;
     if (!value || ![10, 20, 30, 40, 50].includes(value.max_unlocked_questions)) {
         throw new Error("Progression serveur indisponible.");
