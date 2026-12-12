@@ -692,6 +692,7 @@ test("delayed timer expires once and an abandoned run cannot open its result scr
     now = 3601000;
     tick();
     tick();
+    await new Promise(resolve => setImmediate(resolve));
     assert.equal(harness.context.expiredQuizRunId, 1);
     assert.equal(harness.context.quizEngine.stats.skipped, 1);
     assert.equal(harness.scheduled.length, 1);
@@ -704,7 +705,7 @@ test("delayed timer expires once and an abandoned run cannot open its result scr
 test("blocked explosion audio does not prevent the final result", async () => {
     const harness = createQuizFlowHarness();
     harness.context.playExplosionSound = async () => { throw new Error("Audio blocked"); };
-    harness.context.expireQuiz(1);
+    await harness.context.expireQuiz(1);
     await flushScheduled(harness.scheduled);
     assert.equal(harness.getActiveScreen(), "result-screen");
     assert.equal(harness.savedResults.length, 1);
