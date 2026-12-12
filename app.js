@@ -1179,7 +1179,12 @@ async function gradeSupabaseQuestionAnswer(questionId, selectedIndex) {
 
         // Déploiement progressif sans interruption : l'ancienne RPC continue de valider la réponse.
         const isCorrect = await supabaseRestRequest("/rpc/grade_question_answer", {
-            method: "POST", accessToken, body: payload
+            method: "POST",
+            accessToken,
+            body: {
+                p_question_id: String(questionId),
+                p_selected_index: selectedIndex
+            }
         });
         if (typeof isCorrect !== "boolean") {
             throw new Error("Le serveur n’a pas renvoyé un résultat de correction valide.");
