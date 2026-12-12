@@ -655,6 +655,7 @@ test("expiry strictly blocks late answers and saves unanswered questions once af
     await harness.skipButton.onclick();
     harness.nextQuestionButton.onclick();
     harness.context.afficherSituation();
+    await new Promise(resolve => setImmediate(resolve));
 
     assert.equal(harness.context.quizEngine.stats.correct, 1);
     assert.equal(harness.context.quizEngine.stats.skipped, 49);
