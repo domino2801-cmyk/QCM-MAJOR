@@ -1,4 +1,4 @@
-name: QCM answer-key security tests
+name: QCM answer-key and result-integrity security tests
 
 on:
   pull_request:
@@ -6,7 +6,12 @@ on:
     paths:
       - "app.js"
       - "supabase/migrations/*secure_question_answer_feedback*.sql"
+      - "supabase/migrations/*secure_quiz_result_persistence.sql"
       - "tests/server-side-question-grading.test.mjs"
+      - "tests/server-side-result-persistence.test.mjs"
+      - "tests/supabase-network.test.mjs"
+      - "tests/progression.test.mjs"
+      - "tests/quiz-final-flow.test.mjs"
       - ".github/workflows/security-qcm-answer-tests.yml"
 
 permissions:
@@ -20,5 +25,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Test answer-key protection and cooldown
-        run: node --test tests/server-side-question-grading.test.mjs
+      - name: Run complete QCM regression suite
+        run: node --test tests/*.test.mjs
